@@ -678,4 +678,342 @@ abstract final class Landmarks {
     );
     c.restore();
   }
+
+  // ---------------------------------------------------------------- Madrid
+  static void puertaDeAlcala(Canvas c, double s, double cx, double g) {
+    double y(double h) => g - h * s;
+    final paint = Kit.fill(Kit.landmark);
+
+    // Metrópolis building behind, to the left, with its dark dome.
+    final mx = cx - s * 0.33;
+    final tower = Rect.fromLTRB(mx - s * 0.07, y(0.38), mx + s * 0.07, g);
+    c.drawRect(tower, Kit.fill(Kit.landmarkDark));
+    Kit.windows(c, tower.deflate(s * 0.014), s, Random(23), litChance: 0.55);
+    final drum = Rect.fromLTRB(
+      mx - s * 0.045,
+      y(0.45),
+      mx + s * 0.045,
+      tower.top,
+    );
+    c.drawRect(drum, Kit.fill(Kit.landmarkDark));
+    final dome = Rect.fromCenter(
+      center: Offset(mx, drum.top),
+      width: s * 0.11,
+      height: s * 0.12,
+    );
+    c.drawArc(dome, pi, pi, true, Kit.fill(const Color(0xFF223346)));
+    c.drawOval(
+      Rect.fromCenter(
+        center: Offset(mx, dome.top + s * 0.012),
+        width: s * 0.07,
+        height: s * 0.03,
+      ),
+      Kit.fill(Palette.snowWhite.withValues(alpha: 0.88)),
+    );
+    Kit.light(c, Offset(mx, dome.top - s * 0.02), s * 0.008);
+
+    // The gate: five openings, three arched in the middle, square at the
+    // sides, under a cornice and a central pediment.
+    final body = Rect.fromLTRB(cx - s * 0.34, y(0.27), cx + s * 0.34, g);
+    final gate = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(body);
+    final opening = s * 0.07;
+    for (var i = -2; i <= 2; i++) {
+      final ox = cx + i * s * 0.13;
+      if (i.abs() == 2) {
+        gate.addRect(
+          Rect.fromLTRB(ox - opening * 0.4, y(0.13), ox + opening * 0.4, g),
+        );
+      } else {
+        gate
+          ..moveTo(ox - opening / 2, g)
+          ..lineTo(ox - opening / 2, y(0.15))
+          ..arcToPoint(
+            Offset(ox + opening / 2, y(0.15)),
+            radius: Radius.circular(opening / 2),
+          )
+          ..lineTo(ox + opening / 2, g)
+          ..close();
+      }
+    }
+    c.drawPath(gate, paint);
+    // Warm light through the arches, from the street behind.
+    for (var i = -1; i <= 1; i++) {
+      final ox = cx + i * s * 0.13;
+      c.drawRect(
+        Rect.fromLTRB(ox - opening / 2, y(0.12), ox + opening / 2, g),
+        Kit.fill(Palette.softGold.withValues(alpha: 0.22)),
+      );
+    }
+    Kit.snowCap(c, body.left, body.right, body.top, s);
+    final pediment = Path()
+      ..moveTo(cx - s * 0.13, body.top)
+      ..lineTo(cx, y(0.35))
+      ..lineTo(cx + s * 0.13, body.top)
+      ..close();
+    c.drawPath(pediment, paint);
+    c.drawPath(
+      Path()
+        ..moveTo(cx - s * 0.06, y(0.312))
+        ..lineTo(cx, y(0.35))
+        ..lineTo(cx + s * 0.06, y(0.312))
+        ..close(),
+      Kit.fill(Palette.snowWhite.withValues(alpha: 0.9)),
+    );
+    // Statues on the corners.
+    for (final dx in [-0.3, 0.3]) {
+      c.drawRect(
+        Rect.fromCenter(
+          center: Offset(cx + dx * s, y(0.29)),
+          width: s * 0.03,
+          height: s * 0.045,
+        ),
+        paint,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------- Beijing
+  static void templeOfHeaven(Canvas c, double s, double cx, double g) {
+    // Drawn at its natural proportions, then enlarged from its base so it
+    // reads as tall as the other landmarks.
+    c.save();
+    c.translate(cx, g);
+    c.scale(1.45);
+    c.translate(-cx, -g);
+    _templeOfHeaven(c, s, cx, g);
+    c.restore();
+  }
+
+  static void _templeOfHeaven(Canvas c, double s, double cx, double g) {
+    double y(double h) => g - h * s;
+    const roof = Color(0xFF2F5C8F);
+    const wall = Color(0xFF8E3B36);
+
+    // Three white marble terraces.
+    for (var i = 0; i < 3; i++) {
+      final half = (0.42 - i * 0.07) * s;
+      final top = y(0.03 + i * 0.03);
+      c.drawRect(
+        Rect.fromLTRB(cx - half, top, cx + half, y(i * 0.03)),
+        Kit.fill(const Color(0xFFB9C6D3)),
+      );
+      Kit.snowCap(c, cx - half, cx + half, top, s, thickness: 0.008);
+    }
+
+    // Hall: three round walls, each under a blue conical roof.
+    var base = y(0.09);
+    const tiers = [
+      (wall: 0.2, roof: 0.27, h: 0.09),
+      (wall: 0.15, roof: 0.21, h: 0.08),
+      (wall: 0.1, roof: 0.15, h: 0.08),
+    ];
+    for (final t in tiers) {
+      final wallRect = Rect.fromLTRB(
+        cx - t.wall * s,
+        base - t.h * s * 0.55,
+        cx + t.wall * s,
+        base,
+      );
+      c.drawRect(wallRect, Kit.fill(wall));
+      // Lit lattice windows.
+      for (
+        var x = wallRect.left + s * 0.02;
+        x < wallRect.right - s * 0.02;
+        x += s * 0.035
+      ) {
+        c.drawRect(
+          Rect.fromLTWH(
+            x,
+            wallRect.top + s * 0.01,
+            s * 0.018,
+            wallRect.height - s * 0.02,
+          ),
+          Kit.fill(Palette.softGold.withValues(alpha: 0.7)),
+        );
+      }
+      final roofTop = wallRect.top - t.h * s * 0.45;
+      final roofPath = Path()
+        ..moveTo(cx - t.roof * s, wallRect.top + s * 0.006)
+        ..quadraticBezierTo(
+          cx - t.roof * s * 0.55,
+          roofTop + s * 0.01,
+          cx,
+          roofTop,
+        )
+        ..quadraticBezierTo(
+          cx + t.roof * s * 0.55,
+          roofTop + s * 0.01,
+          cx + t.roof * s,
+          wallRect.top + s * 0.006,
+        )
+        ..close();
+      c.drawPath(roofPath, Kit.fill(roof));
+      // Snow lying on the upper half of each roof.
+      c.save();
+      c.clipPath(roofPath);
+      c.drawRect(
+        Rect.fromLTRB(
+          cx - t.roof * s,
+          roofTop,
+          cx + t.roof * s,
+          roofTop + (wallRect.top - roofTop) * 0.5,
+        ),
+        Kit.fill(Palette.snowWhite.withValues(alpha: 0.9)),
+      );
+      c.restore();
+      base = roofTop + s * 0.012;
+    }
+    // Gold finial.
+    c.drawCircle(
+      Offset(cx, base - s * 0.02),
+      s * 0.014,
+      Kit.fill(Palette.softGold),
+    );
+    c.drawRect(
+      Rect.fromCenter(
+        center: Offset(cx, base - s * 0.045),
+        width: s * 0.006,
+        height: s * 0.035,
+      ),
+      Kit.fill(Palette.softGold),
+    );
+  }
+
+  // ---------------------------------------------------------------- Ottawa
+  static void peaceTower(Canvas c, double s, double cx, double g) {
+    double y(double h) => g - h * s;
+    final paint = Kit.fill(Kit.landmark);
+    const copper = Color(0xFF5E8F80);
+
+    // Centre Block: a long gothic building with a copper roof.
+    final block = Rect.fromLTRB(cx - s * 0.44, y(0.2), cx + s * 0.44, g);
+    c.drawRect(block, Kit.fill(Kit.landmarkDark));
+    c.drawPath(
+      Path()
+        ..moveTo(block.left, block.top)
+        ..lineTo(block.left + s * 0.03, block.top - s * 0.05)
+        ..lineTo(block.right - s * 0.03, block.top - s * 0.05)
+        ..lineTo(block.right, block.top)
+        ..close(),
+      Kit.fill(copper),
+    );
+    Kit.snowCap(
+      c,
+      block.left + s * 0.03,
+      block.right - s * 0.03,
+      block.top - s * 0.05,
+      s,
+    );
+    Kit.windows(c, block.deflate(s * 0.014), s, Random(31), litChance: 0.6);
+
+    // Peace Tower, with a clock and a green pyramid roof.
+    final tower = Rect.fromLTRB(cx - s * 0.06, y(0.62), cx + s * 0.06, g);
+    c.drawRect(tower, paint);
+    Kit.windows(
+      c,
+      Rect.fromLTRB(
+        tower.left + s * 0.02,
+        y(0.42),
+        tower.right - s * 0.02,
+        y(0.22),
+      ),
+      s,
+      Random(37),
+      litChance: 0.7,
+    );
+    final clock = Offset(cx, y(0.52));
+    c.drawCircle(
+      clock,
+      s * 0.055,
+      Paint()
+        ..color = Palette.warmCream.withValues(alpha: 0.3)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.018),
+    );
+    c.drawCircle(clock, s * 0.036, Kit.fill(Palette.warmCream));
+    final hand = Paint()
+      ..color = Palette.deepNight
+      ..strokeWidth = s * 0.004
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(clock, clock.translate(0, -s * 0.025), hand);
+    c.drawLine(clock, clock.translate(-s * 0.018, s * 0.008), hand);
+    Kit.snowCap(c, tower.left, tower.right, tower.top, s);
+    final pyramid = Path()
+      ..moveTo(tower.left - s * 0.008, tower.top)
+      ..lineTo(cx, y(0.84))
+      ..lineTo(tower.right + s * 0.008, tower.top)
+      ..close();
+    c.drawPath(pyramid, Kit.fill(copper));
+    c.drawPath(
+      Path()
+        ..moveTo(cx - s * 0.03, y(0.74))
+        ..lineTo(cx, y(0.84))
+        ..lineTo(cx + s * 0.03, y(0.74))
+        ..close(),
+      Kit.fill(Palette.snowWhite.withValues(alpha: 0.88)),
+    );
+    c.drawRect(
+      Rect.fromLTRB(cx - s * 0.003, y(0.9), cx + s * 0.003, y(0.84)),
+      paint,
+    );
+    Kit.light(c, Offset(cx, y(0.9)), s * 0.005);
+  }
+
+  // ---------------------------------------------------------------- Buenos Aires
+  static void obelisco(Canvas c, double s, double cx, double g) {
+    double y(double h) => g - h * s;
+
+    // Avenida 9 de Julio: rows of street lights leading to the obelisk.
+    for (var i = 0; i < 6; i++) {
+      final dx = (0.12 + i * 0.065) * s;
+      for (final side in [-1, 1]) {
+        final base = Offset(cx + side * dx, g);
+        c.drawLine(
+          base,
+          base.translate(0, -s * 0.09),
+          Paint()
+            ..color = Kit.landmarkDark
+            ..strokeWidth = s * 0.004,
+        );
+        Kit.light(c, base.translate(0, -s * 0.09), s * 0.006);
+      }
+    }
+
+    // The obelisk: white, tall, with a small window near the top.
+    final shaft = Path()
+      ..moveTo(cx - s * 0.05, g)
+      ..lineTo(cx - s * 0.03, y(0.78))
+      ..lineTo(cx, y(0.86))
+      ..lineTo(cx + s * 0.03, y(0.78))
+      ..lineTo(cx + s * 0.05, g)
+      ..close();
+    c.drawPath(shaft, Kit.fill(const Color(0xFF9FB1C4)));
+    // A soft floodlight from the base.
+    c.drawPath(
+      shaft,
+      Paint()
+        ..shader = Gradient.linear(Offset(cx, g), Offset(cx, y(0.86)), [
+          Palette.warmCream.withValues(alpha: 0.45),
+          Palette.warmCream.withValues(alpha: 0),
+        ]),
+    );
+    c.drawRect(
+      Rect.fromCenter(
+        center: Offset(cx, y(0.76)),
+        width: s * 0.014,
+        height: s * 0.02,
+      ),
+      Kit.fill(Palette.softGold),
+    );
+    // Snow on the pyramid tip.
+    c.drawPath(
+      Path()
+        ..moveTo(cx - s * 0.018, y(0.81))
+        ..lineTo(cx, y(0.86))
+        ..lineTo(cx + s * 0.018, y(0.81))
+        ..close(),
+      Kit.fill(Palette.snowWhite.withValues(alpha: 0.92)),
+    );
+  }
 }

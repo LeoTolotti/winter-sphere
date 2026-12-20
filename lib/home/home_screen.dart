@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../gift/gift_link.dart';
+import '../gift/gift_message.dart';
+import '../gift/gift_sheet.dart';
 import '../globe/snow_globe.dart';
 import '../motion/motion_source.dart';
 import '../scenes/catalog.dart';
@@ -9,10 +12,20 @@ import 'scene_picker.dart';
 import 'scene_store.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.motion, required this.store});
+  const HomeScreen({
+    super.key,
+    required this.motion,
+    required this.store,
+    this.gift,
+    this.permission = const NoPermissionNeeded(),
+  });
 
   final MotionSource motion;
+  final MotionPermission permission;
   final SceneStore store;
+
+  /// Set when the app was opened from a gift link.
+  final Gift? gift;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -21,11 +34,20 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _globe = SnowGlobeController();
   CityScene _scene = Catalog.scenes.first;
+  String? _message;
 
   @override
   void initState() {
     super.initState();
-    _restoreScene();
+    final gift = widget.gift;
+    if (gift != null) {
+      // A gift wins over the last city, and is not saved as the user's own
+      // choice.
+      _scene = Catalog.byId(gift.cityId);
+      _message = gift.message;
+    } else {
+      _restoreScene();
+    }
   }
 
   /// Opens on the last city. Without storage (private browsing, a missing
@@ -38,10 +60,29 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {}
   }
 
+  Future<void> _enableMotion() async {
+    final granted = await widget.permission.request();
+    if (!mounted) return;
+    setState(() {});
+    if (granted) {
+      _globe.shake(1.4);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Motion is off. You can still drag or tap Shake.'),
+        ),
+      );
+    }
+  }
+
   Future<void> _pickScene() async {
     final picked = await showScenePicker(context, _scene);
     if (picked == null || picked == _scene || !mounted) return;
-    setState(() => _scene = picked);
+    setState(() {
+      _scene = picked;
+      // A gift message belongs to the city it came with.
+      _message = null;
+    });
     try {
       await widget.store.save(picked.id);
     } catch (_) {
@@ -78,6 +119,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  if (widget.permission.needsRequest) ...[
+                    const SizedBox(height: 16),
+                    FilledButton.tonalIcon(
+                      onPressed: _enableMotion,
+                      icon: const Icon(Icons.screen_rotation),
+                      label: const Text('Enable motion'),
+                    ),
+                  ],
+                  if (_message case final message?) ...[
+                    const SizedBox(height: 20),
+                    GiftMessage(
+                      message: message,
+                      onClose: () => setState(() => _message = null),
+                    ),
+                  ],
                   const Spacer(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -86,6 +142,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.location_city,
                         label: 'Scenes',
                         onPressed: _pickScene,
+                      ),
+                      const SizedBox(width: 20),
+                      _RoundButton(
+                        icon: Icons.card_giftcard,
+                        label: 'Send',
+                        onPressed: () => showGiftSheet(context, _scene),
                       ),
                       const SizedBox(width: 20),
                       _RoundButton(

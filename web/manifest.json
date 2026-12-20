@@ -1,11 +1,11 @@
 {
-    "name": "snow_globe",
-    "short_name": "snow_globe",
+    "name": "WinterSphere",
+    "short_name": "WinterSphere",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Interactive snow globe: tilt and shake your phone.",
+    "background_color": "#0B1C2C",
+    "theme_color": "#0B1C2C",
+    "description": "Snowy world capitals in a snow globe: tilt, shake and send one to a friend.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

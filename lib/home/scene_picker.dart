@@ -24,21 +24,23 @@ Future<CityScene?> showScenePicker(BuildContext context, CityScene current) {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
-            GridView.count(
-              shrinkWrap: true,
-              crossAxisCount: 4,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.52,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final scene in Catalog.scenes)
-                  _SceneTile(
-                    scene: scene,
-                    selected: scene.id == current.id,
-                    onTap: () => Navigator.of(context).pop(scene),
-                  ),
-              ],
+            // Scrolls on short screens instead of cutting the last row.
+            Flexible(
+              child: GridView.count(
+                shrinkWrap: true,
+                crossAxisCount: 4,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.52,
+                children: [
+                  for (final scene in Catalog.scenes)
+                    _SceneTile(
+                      scene: scene,
+                      selected: scene.id == current.id,
+                      onTap: () => Navigator.of(context).pop(scene),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
