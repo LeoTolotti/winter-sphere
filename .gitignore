@@ -44,5 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Local Claude Code preview config
+# Local tool config
 .claude/
