@@ -1,17 +1,38 @@
-# snow_globe
+# WinterSphere
 
-Interactive snow globe: tilt and shake your phone.
+The whole phone becomes a snow globe. Pick one of twelve capitals, each drawn in code under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
 
-## Getting Started
+**Try it on your phone:** https://leotolotti.github.io/winter-sphere/
 
-This project is a starting point for a Flutter application.
+## What it does
 
-A few resources to get you started if this is your first Flutter project:
+- **Real snow physics.** About 220 flakes fall with gravity, drag and a little drift, then settle into a layer on the ground. Tilting the phone moves the snow toward the low side; shaking throws it back into the air.
+- **Twelve snowy capitals.** Paris, London, Rome, Tokyo, Washington D.C., Moscow, Berlin, Brasília, Madrid, Beijing, Ottawa and Buenos Aires. Every landmark is drawn with `CustomPainter` paths, with no images.
+- **Send a globe.** Write up to 140 characters and copy a link. Whoever opens it lands on your city with your message on top.
+- **Works in the browser.** The web demo reads the phone's motion through the standard `devicemotion` event and shows an "Enable motion" button where Safari on iPhone asks for permission.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Technical decisions
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **One drawing for every size.** Each scene measures everything as a fraction of the screen width, so the same painter draws the full screen and the 80 px thumbnails in the city menu.
+- **Snow and scene share the ground.** The physics works in screen widths and puts the floor at 84% of the height, the same line the scene paints its snow on, so flakes land on the drawn ground on any phone.
+- **Cheap to draw.** The scene and the snow are separate `RepaintBoundary` layers. Only the snow repaints each frame, driven by a `Ticker` and a `ValueNotifier` instead of `setState`, and each flake size is a single `drawRawPoints` call.
+- **Motion behind an interface.** `MotionSource` is the phone's sensors in the app, `devicemotion` in a browser and nothing in tests, picked with a conditional import. Shake detection is a plain function over a stream, tested on its own.
+- **No server for gifts.** The city and message travel in the link's query string, are cleaned and capped on the way in, and an unknown city simply opens the app.
+
+## Stack
+
+Flutter 3.44 · Dart 3.12 · `sensors_plus` · `shared_preferences` · `package:web` · GitHub Actions (tests and GitHub Pages)
+
+## Run it
+
+```bash
+flutter pub get
+flutter test
+flutter run            # on a phone, to use the accelerometer
+flutter run -d chrome  # in a browser: drag and Shake work, tilt needs a phone
+```
+
+## Limitations
+
+- The iOS simulator has no accelerometer; tilt and shake need a real device.
+- Not in the App Store or Google Play yet.
