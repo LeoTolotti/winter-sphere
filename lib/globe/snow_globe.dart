@@ -4,17 +4,22 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion_source.dart';
+import '../scenes/city_scene.dart';
+import '../scenes/scene_painter.dart';
 import '../snow/snow_system.dart';
-import 'glass_painter.dart';
-import 'globe_geometry.dart';
-import 'scene_painter.dart';
 import 'snow_painter.dart';
 
-/// The interactive globe: still scene, falling snow and glass, driven by the
-/// phone's motion or by dragging on the screen.
+/// The whole screen is the inside of the globe: the city scene with snow
+/// falling over it, driven by the phone's motion or by dragging.
 class SnowGlobe extends StatefulWidget {
-  const SnowGlobe({super.key, required this.motion, this.controller});
+  const SnowGlobe({
+    super.key,
+    required this.scene,
+    required this.motion,
+    this.controller,
+  });
 
+  final CityScene scene;
   final MotionSource motion;
 
   /// Lets the screen around the globe shake it (the Shake button).
@@ -45,12 +50,8 @@ class _SnowGlobeState extends State<SnowGlobe>
     super.initState();
     widget.controller?._state = this;
     // The app opens with snow already swirling, as if just shaken.
-    _snow.stir(intensity: 0.9);
+    _snow.stir(intensity: 1.2);
     _ticker = createTicker(_onTick)..start();
-    _listen();
-  }
-
-  void _listen() {
     _subscriptions
       ..add(
         widget.motion.tilt.listen(
@@ -67,6 +68,17 @@ class _SnowGlobeState extends State<SnowGlobe>
       );
   }
 
+  @override
+  void didUpdateWidget(SnowGlobe oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?._state = null;
+      widget.controller?._state = this;
+    }
+    // A new city gets a fresh flurry.
+    if (oldWidget.scene != widget.scene) _snow.stir(intensity: 1.5);
+  }
+
   void _onTick(Duration elapsed) {
     final dt = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
@@ -74,9 +86,9 @@ class _SnowGlobeState extends State<SnowGlobe>
     _frame.value++;
   }
 
-  void _onDrag(DragUpdateDetails details, double radius) {
-    // Dragging pushes the snow the way the finger moves, scaled to the globe.
-    final push = details.delta / radius * 6;
+  void _onDrag(DragUpdateDetails details, double width) {
+    // Dragging pushes the snow the way the finger moves.
+    final push = details.delta / width * 8;
     _snow.stir(
       intensity: 0.12,
       directionX: push.dx.clamp(-1.5, 1.5),
@@ -98,37 +110,38 @@ class _SnowGlobeState extends State<SnowGlobe>
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1 / GlobeGeometry.aspectRatio,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final radius = GlobeGeometry(constraints.biggest).radius;
-          return GestureDetector(
-            onPanUpdate: (d) => _onDrag(d, radius),
-            child: Semantics(
-              label:
-                  'Snow globe. Tilt or shake your phone, or drag to stir '
-                  'the snow.',
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const RepaintBoundary(
-                    child: CustomPaint(painter: ScenePainter()),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (size.width > 0) {
+          final height = size.height / size.width;
+          if ((height - _snow.height).abs() > 1e-3) {
+            _snow.resize(height: height, groundLevel: groundLevel);
+          }
+        }
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanUpdate: (d) => _onDrag(d, size.width),
+          child: Semantics(
+            label:
+                'Snow globe of ${widget.scene.city}. Tilt or shake your '
+                'phone, or drag to stir the snow.',
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: CustomPaint(painter: ScenePainter(widget.scene)),
+                ),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: SnowPainter(snow: _snow, repaint: _frame),
                   ),
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      painter: SnowPainter(snow: _snow, repaint: _frame),
-                    ),
-                  ),
-                  const RepaintBoundary(
-                    child: CustomPaint(painter: GlassPainter()),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,0 +1,54 @@
+import 'dart:ui';
+
+/// Draws a city's landmark standing on the ground.
+///
+/// [s] is the screen width (the drawing unit), [cx] the horizontal centre of
+/// the landmark and [ground] the y of the ground line.
+typedef LandmarkPainter =
+    void Function(Canvas canvas, double s, double cx, double ground);
+
+/// Draws something far away, behind the city (a mountain, for example).
+typedef BackdropPainter =
+    void Function(Canvas canvas, Size size, double ground);
+
+/// One snowy capital: the sky, the city behind and the landmark in front.
+class CityScene {
+  const CityScene({
+    required this.id,
+    required this.city,
+    required this.country,
+    required this.skyTop,
+    required this.skyBottom,
+    required this.landmark,
+    this.landmarkX = 0.5,
+    this.moonX = 0.78,
+    this.skylineSeed = 1,
+    this.skylineHeight = 0.22,
+    this.backdrop,
+  });
+
+  /// Stable id, used to remember the last scene.
+  final String id;
+  final String city;
+  final String country;
+  final Color skyTop;
+  final Color skyBottom;
+  final LandmarkPainter landmark;
+
+  /// Landmark centre, as a fraction of the screen width.
+  final double landmarkX;
+
+  /// Moon position, as a fraction of the screen width.
+  final double moonX;
+
+  /// Seed and height (in screen widths) of the generic buildings behind.
+  final int skylineSeed;
+  final double skylineHeight;
+
+  /// Optional scenery behind the city, drawn before the skyline.
+  final BackdropPainter? backdrop;
+}
+
+/// Where the ground starts, as a fraction of the screen height. The snow
+/// physics uses the same value, so flakes settle on the drawn ground.
+const double groundLevel = 0.84;
