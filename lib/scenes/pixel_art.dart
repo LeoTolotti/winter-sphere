@@ -7,13 +7,61 @@ import 'city_scene.dart';
 
 /// One layer of a pixel-art scene: an image the size of the whole canvas.
 class PixelLayer {
-  const PixelLayer(this.asset, {required this.depth});
+  const PixelLayer(this.asset, {required this.depth, this.surface});
 
   final String asset;
 
-  /// How far the layer slides when the phone tilts, from 0 (stays put) to 1
-  /// (uses all the spare width). Far layers move less, which reads as depth.
+  /// How far and which way the layer slides when the phone tilts, from -1
+  /// to 1 of the spare width. Layers behind the middle of the picture move
+  /// against the tilt and layers in front move with it, which reads as
+  /// depth.
   final double depth;
+
+  /// Where snow lands on this layer, if any.
+  final PixelSurface? surface;
+}
+
+/// The top outline of a layer, which one depth layer of snow lands on.
+class PixelSurface {
+  const PixelSurface(this.tops, {required this.snowLayer});
+
+  /// For columns spread evenly across the canvas, the canvas y of the first
+  /// solid pixel, or -1 where the column is empty. Made by
+  /// tool/extract_contours.py.
+  final List<int> tops;
+
+  /// The snow depth layer (0 far, 1 middle, 2 near) that lands here.
+  final int snowLayer;
+}
+
+/// Where a [PixelArt] canvas sits on a screen, in logical pixels.
+class PixelLayout {
+  const PixelLayout({
+    required this.scale,
+    required this.width,
+    required this.height,
+    required this.top,
+    required this.spareX,
+  });
+
+  /// Canvas pixels to screen pixels.
+  final double scale;
+
+  /// Size of the drawn canvas.
+  final double width;
+  final double height;
+
+  /// Top edge of the canvas; above the screen when it is cropped.
+  final double top;
+
+  /// Canvas width past each side of the screen: the most a layer can slide
+  /// without showing its edge.
+  final double spareX;
+
+  double get left => -spareX;
+
+  /// How far [layer] is slid sideways at [tilt] (-1 to 1).
+  double slide(PixelLayer layer, double tilt) => tilt * spareX * layer.depth;
 }
 
 /// A city painted in pixel art as stacked layers. Every layer shares one
@@ -36,6 +84,27 @@ class PixelArt {
   /// Where the crop sits when the canvas is taller than the screen: 0 keeps
   /// the top, 1 keeps the bottom. Below a half keeps more sky.
   final double verticalBias;
+
+  /// Extra size beyond covering the screen, so layers have room to slide
+  /// without showing their edges.
+  static const overscan = 1.15;
+
+  /// Places the canvas on a screen of [size]: one scale covers the screen,
+  /// centred sideways. Thumbnails stay still, so they need no overscan.
+  PixelLayout layout(Size size, {bool still = false}) {
+    final scale =
+        max(size.width / canvasWidth, size.height / canvasHeight) *
+        (still ? 1 : overscan);
+    final width = canvasWidth * scale;
+    final height = canvasHeight * scale;
+    return PixelLayout(
+      scale: scale,
+      width: width,
+      height: height,
+      top: -(height - size.height) * verticalBias,
+      spareX: (width - size.width) / 2,
+    );
+  }
 }
 
 /// Draws a [CityScene] that has [CityScene.pixelArt].
@@ -55,27 +124,16 @@ class PixelSceneView extends StatelessWidget {
   final ValueListenable<double>? tilt;
   final bool thumbnail;
 
-  /// Extra size beyond covering the screen, so the front layer has room to
-  /// slide without showing its edge.
-  static const overscan = 1.06;
-
   @override
   Widget build(BuildContext context) {
     final art = scene.pixelArt!;
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = constraints.biggest;
-        final scale =
-            max(size.width / art.canvasWidth, size.height / art.canvasHeight) *
-            (thumbnail ? 1 : overscan);
-        final width = art.canvasWidth * scale;
-        final height = art.canvasHeight * scale;
-        final spareX = (width - size.width) / 2;
-        final top = -(height - size.height) * art.verticalBias;
+        final box = art.layout(constraints.biggest, still: thumbnail);
         // Decode at the size drawn, not the full canvas: five full layers
         // would take about 90 MB of memory.
-        final decodeWidth = (width * pixelRatio).round();
+        final decodeWidth = (box.width * pixelRatio).round();
         final tilt = this.tilt;
         return ClipRect(
           child: Stack(
@@ -83,13 +141,13 @@ class PixelSceneView extends StatelessWidget {
             children: [
               for (final layer in art.layers)
                 Positioned(
-                  left: -spareX,
-                  top: top,
-                  width: width,
-                  height: height,
+                  left: box.left,
+                  top: box.top,
+                  width: box.width,
+                  height: box.height,
                   child: _slide(
                     tilt,
-                    spareX * layer.depth,
+                    box.slide(layer, 1),
                     Image.asset(
                       layer.asset,
                       fit: BoxFit.fill,

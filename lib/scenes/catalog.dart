@@ -2,12 +2,16 @@ import 'dart:ui';
 
 import 'city_scene.dart';
 import 'landmarks.dart';
+import 'paris_contours.dart';
 import 'pixel_art.dart';
 
 /// The capitals the globe can show, in menu order.
 abstract final class Catalog {
   static const scenes = <CityScene>[
-    // Paris in layered pixel art. The layers share a 1440x3200 canvas.
+    // Paris in layered pixel art. The layers share a 1440x3200 canvas. The
+    // picture's middle (between the landmarks and the city) stays put on a
+    // tilt; what is behind it slides one way and what is in front the
+    // other. Each depth of snow lands on the outline of one layer.
     CityScene(
       id: 'paris',
       city: 'Paris',
@@ -20,11 +24,23 @@ abstract final class Catalog {
       snowLine: 0.95,
       pixelArt: PixelArt(
         [
-          PixelLayer('assets/scenes/paris/01_sky.png', depth: 0),
-          PixelLayer('assets/scenes/paris/02_clouds.png', depth: 0.1),
-          PixelLayer('assets/scenes/paris/03_landmarks.png', depth: 0.25),
-          PixelLayer('assets/scenes/paris/04_city_water.png', depth: 0.5),
-          PixelLayer('assets/scenes/paris/05_foreground.png', depth: 1),
+          PixelLayer('assets/scenes/paris/01_sky.png', depth: -0.8),
+          PixelLayer('assets/scenes/paris/02_clouds.png', depth: -0.6),
+          PixelLayer(
+            'assets/scenes/paris/03_landmarks.png',
+            depth: -0.25,
+            surface: PixelSurface(ParisContours.landmarks, snowLayer: 0),
+          ),
+          PixelLayer(
+            'assets/scenes/paris/04_city_water.png',
+            depth: 0.2,
+            surface: PixelSurface(ParisContours.cityWater, snowLayer: 1),
+          ),
+          PixelLayer(
+            'assets/scenes/paris/05_foreground.png',
+            depth: 1,
+            surface: PixelSurface(ParisContours.foreground, snowLayer: 2),
+          ),
         ],
         canvasWidth: 1440,
         canvasHeight: 3200,
