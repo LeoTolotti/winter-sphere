@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _RoundButton(
                         icon: Icons.ac_unit,
                         label: 'Shake',
-                        onPressed: () => _globe.shake(),
+                        onPressed: _globe.shake,
                       ),
                     ],
                   ),
