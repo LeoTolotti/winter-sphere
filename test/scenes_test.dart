@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snow_globe/scenes/catalog.dart';
+import 'package:snow_globe/scenes/pixel_art.dart';
 import 'package:snow_globe/scenes/scene_painter.dart';
 
 void main() {
@@ -33,18 +34,22 @@ void main() {
     });
   }
 
-  test('pixel-art pictures exist with the declared size', () async {
-    final pictures = [for (final scene in Catalog.scenes) ?scene.pixelArt];
-    expect(pictures, isNotEmpty);
-    for (final art in pictures) {
-      final bytes = File(art.asset).readAsBytesSync();
-      final codec = await instantiateImageCodec(bytes);
-      final image = (await codec.getNextFrame()).image;
-      expect(
-        (image.width, image.height),
-        (art.pixelWidth, art.pixelHeight),
-        reason: art.asset,
-      );
+  test('pixel-art layers exist and share the canvas size', () async {
+    final scenes = Catalog.scenes.where((s) => s.pixelArt != null).toList();
+    expect(scenes, isNotEmpty);
+    for (final scene in scenes) {
+      final art = scene.pixelArt!;
+      for (final PixelLayer(:asset) in art.layers) {
+        final codec = await instantiateImageCodec(
+          File(asset).readAsBytesSync(),
+        );
+        final image = (await codec.getNextFrame()).image;
+        expect(
+          (image.width, image.height),
+          (art.canvasWidth, art.canvasHeight),
+          reason: asset,
+        );
+      }
     }
   });
 }

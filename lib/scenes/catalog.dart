@@ -18,20 +18,28 @@ abstract final class Catalog {
       skylineSeed: 4,
       skylineHeight: 0.2,
     ),
-    // Test: Paris as one full-screen pixel-art picture, to compare with the
-    // vector version above.
+    // Test: Paris in layered pixel art, to compare with the vector version
+    // above. The layers share a 1440x3200 canvas.
     CityScene(
       id: 'paris-pixel',
       city: 'Paris (pixel)',
       country: 'France',
-      // The colour at the top of the picture, so the sky above it matches.
       skyTop: Color(0xFF00022E),
       skyBottom: Color(0xFF00022E),
       landmark: Landmarks.eiffelTower,
+      // The river fills the bottom of the picture; snow settles on the
+      // snowy bank along the bottom edge instead.
+      snowLine: 0.95,
       pixelArt: PixelArt(
-        'assets/scenes/paris_pixel.webp',
-        pixelWidth: 941,
-        pixelHeight: 1672,
+        [
+          PixelLayer('assets/scenes/paris_pixel/01_sky.png', depth: 0),
+          PixelLayer('assets/scenes/paris_pixel/02_clouds.png', depth: 0.1),
+          PixelLayer('assets/scenes/paris_pixel/03_landmarks.png', depth: 0.25),
+          PixelLayer('assets/scenes/paris_pixel/04_city_water.png', depth: 0.5),
+          PixelLayer('assets/scenes/paris_pixel/05_foreground.png', depth: 1),
+        ],
+        canvasWidth: 1440,
+        canvasHeight: 3200,
       ),
     ),
     CityScene(

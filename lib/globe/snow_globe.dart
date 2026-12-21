@@ -44,7 +44,7 @@ class _SnowGlobeState extends State<SnowGlobe>
   final _snow = SnowSystem();
   final _frame = ValueNotifier<int>(0);
 
-  /// Sideways tilt, eased, for the pixel-art picture to slide with.
+  /// Sideways tilt, eased, for the pixel-art layers to slide with.
   final _tilt = ValueNotifier<double>(0);
   late final Ticker _ticker;
   Duration _last = Duration.zero;
@@ -127,8 +127,10 @@ class _SnowGlobeState extends State<SnowGlobe>
         final size = constraints.biggest;
         if (size.width > 0) {
           final height = size.height / size.width;
-          if ((height - _snow.height).abs() > 1e-3) {
-            _snow.resize(height: height, groundLevel: groundLevel);
+          final snowLine = widget.scene.snowLine;
+          if ((height - _snow.height).abs() > 1e-3 ||
+              snowLine != _snow.groundLevel) {
+            _snow.resize(height: height, groundLevel: snowLine);
           }
         }
         return GestureDetector(

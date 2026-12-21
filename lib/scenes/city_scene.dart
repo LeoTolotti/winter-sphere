@@ -28,6 +28,7 @@ class CityScene {
     this.skylineHeight = 0.22,
     this.backdrop,
     this.pixelArt,
+    this.snowLine = groundLevel,
   });
 
   /// Stable id, used to remember the last scene.
@@ -51,9 +52,13 @@ class CityScene {
   /// Optional scenery behind the city, drawn before the skyline.
   final BackdropPainter? backdrop;
 
-  /// When set, the city is a full-screen pixel-art picture instead of
+  /// When set, the city is drawn from layered pixel art instead of
   /// [landmark], [backdrop], the generic skyline and the snowy ground.
   final PixelArt? pixelArt;
+
+  /// Where settled snow rests, as a fraction of the screen height. The
+  /// painted scenes keep it on their drawn ground.
+  final double snowLine;
 }
 
 /// Where the ground starts, as a fraction of the screen height. The snow
