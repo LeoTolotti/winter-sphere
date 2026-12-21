@@ -1,5 +1,10 @@
 # WinterSphere
 
+[![CI](https://github.com/LeoTolotti/winter-sphere/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTolotti/winter-sphere/actions/workflows/ci.yml)
+[![Web demo](https://github.com/LeoTolotti/winter-sphere/actions/workflows/pages.yml/badge.svg)](https://leotolotti.github.io/winter-sphere/)
+![Flutter 3.44](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter)
+![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20Web-0B1C2C)
+
 The whole phone becomes a snow globe. Pick one of twelve capitals, or Rio de Janeiro, painted in layered pixel art under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
 
 **Try it on your phone:** https://leotolotti.github.io/winter-sphere/ · **A globe sent from Rome:** [open the gift](https://leotolotti.github.io/winter-sphere/?city=rome&msg=Buon%20Natale%20da%20Roma!)
@@ -61,6 +66,35 @@ Pairing one depth of snow with one layer is what makes the depth read: the near 
 
 To see where each depth of snow lands, build with `--dart-define=SNOW_LAYER_COLORS=true`: far flakes turn green, middle ones red and near ones yellow.
 
+## Architecture
+
+```
+lib/
+├── main.dart          App entry: wires the real sensors, storage and gift link
+├── home/              Home screen, city menu, last-city storage
+├── globe/             The globe widget: ticker, outlines on screen, snow painter
+├── snow/              SnowSystem: the physics, plain Dart, no Flutter
+├── scenes/            City catalog, pixel-art layers and parallax, generated outlines
+├── motion/            Tilt and shake: sensors in the app, devicemotion on the web
+├── gift/              Gift links: build, parse and clean, the send sheet, the message card
+└── theme/             Colours
+```
+
+Every outside dependency (sensors, browser permission, storage) sits behind a small interface and is passed into the app, so the widget tests drive the whole home screen with fakes, no plugins and no device.
+
+## Tests
+
+`flutter test` runs about 70 tests in a few seconds:
+
+- **Snow physics:** falling, settling, depth layers, landing on outlines, walls, gaps and riding along with the parallax.
+- **Outline mapping:** the snow lands where the picture is drawn on screen, and empty columns let it through.
+- **Cities:** every city in the catalog has its five layers at canvas size, a thumbnail, outlines for each snow depth, and a folder in `pubspec.yaml`.
+- **Gift links:** round trip, unknown cities, control characters and length cap.
+- **Motion:** shake detection and the iPhone browser axis fix.
+- **Home screen:** restoring the last city, opening from a gift, the motion permission button, sending a link.
+
+CI checks formatting, runs the analyzer with strict casts, inference and raw types, runs the tests and builds the web demo on every push and pull request.
+
 ## Stack
 
 Flutter 3.44 · Dart 3.12 · `sensors_plus` · `shared_preferences` · `package:web` · Python and Pillow for the scene tool · GitHub Actions (tests and GitHub Pages)
@@ -79,3 +113,8 @@ flutter run -d chrome  # in a browser: drag and Shake work, tilt needs a phone
 - The iOS simulator has no accelerometer; tilt and shake need a real device.
 - The thirteen cities add about 17 MB of images to the app.
 - Not in the App Store or Google Play yet.
+
+## Roadmap
+
+- **Store release:** the checklist and the order of steps are in [docs/store-release.md](docs/store-release.md).
+- **Links that open the app:** a gift link opens the app when it is installed and the web demo when it is not. The plan is in [docs/app-links.md](docs/app-links.md).
