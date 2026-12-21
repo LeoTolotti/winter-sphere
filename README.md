@@ -110,11 +110,34 @@ flutter run -d chrome  # in a browser: drag and Shake work, tilt needs a phone
 
 ## Limitations
 
-- The iOS simulator has no accelerometer; tilt and shake need a real device.
-- The thirteen cities add about 17 MB of images to the app.
-- Not in the App Store or Google Play yet.
+**Platform and release**
 
-## Roadmap
+- Not in the App Store or Google Play yet, and Android release builds are still signed with the debug key.
+- Tested on a real iPhone, the Android emulator and desktop Chrome. Not yet on a real Android phone or an iPad, although the iOS project allows iPad.
+- The iOS simulator and desktop browsers have no accelerometer: tilt and shake need a phone. Drag and the Shake button work everywhere.
+- Safari on iPhone only sends motion after the "Enable motion" tap and its permission prompt.
 
-- **Store release:** the checklist and the order of steps are in [docs/store-release.md](docs/store-release.md).
-- **Links that open the app:** a gift link opens the app when it is installed and the web demo when it is not. The plan is in [docs/app-links.md](docs/app-links.md).
+**Snow and scenes**
+
+- Snow lands on the top outline of each layer, read from above. It cannot settle under an overhang or inside an arch, and it rests in a single line instead of piling up.
+- The flake count is fixed (about 220) and does not adapt to slower phones.
+- The scenes are artistic compositions of each city's landmarks, not real geography.
+- The thirteen cities add about 17 MB of PNG images; the web demo downloads a city's layers when it is first shown.
+
+**Gifts and links**
+
+- A gift link always opens the web demo, even when the app is installed. Links that open the app are planned (see below).
+- The message travels in plain text inside the link: anyone who has the link can read it. Nothing is stored on a server, so a sent message cannot be edited or deleted.
+
+**Product**
+
+- English only, with no translations.
+- Portrait only.
+
+## Next steps
+
+The plans for what comes next are in `docs/`:
+
+1. **[Store release](docs/store-release.md):** the ids to settle before the first upload, Android signing, the store listing, building and uploading, and later releasing from CI.
+2. **[Links that open the app](docs/app-links.md):** Universal Links on iOS and App Links on Android, so the same gift link opens the app when it is installed and the web demo when it is not. Done together with the store release, since both need the release signing.
+3. **After launch:** test on a real Android phone, adapt the flake count to the phone's speed, and translate the app (Portuguese and Italian first).
