@@ -8,15 +8,19 @@ import '../snow/snow_system.dart';
 import '../theme/palette.dart';
 
 /// Draws the flakes over the whole screen. Repaints on every tick of
-/// [repaint] without rebuilding any widget, and draws each size class in a
-/// single `drawRawPoints` call.
+/// [repaint] without rebuilding any widget, and draws each depth layer in a
+/// single `drawRawPoints` call: far flakes small, faint and soft, near ones
+/// large, bright and sharper.
 class SnowPainter extends CustomPainter {
   SnowPainter({required this.snow, required Listenable super.repaint});
 
   final SnowSystem snow;
 
-  static const _sizes = [2.4, 3.6, 5.0];
-  static const _opacities = [0.55, 0.78, 0.95];
+  static const _sizes = [1.9, 3.4, 5.6];
+  static const _opacities = [0.35, 0.66, 0.92];
+
+  /// Blur radius per layer, in logical pixels at the base scale.
+  static const _blurs = [1.2, 0.6, 0.6];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -35,7 +39,11 @@ class SnowPainter extends CustomPainter {
         Paint()
           ..color = Palette.snowWhite.withValues(alpha: _opacities[layer])
           ..strokeWidth = _sizes[layer] * scale
-          ..strokeCap = StrokeCap.round,
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            _blurs[layer] * scale,
+          ),
       );
     }
   }

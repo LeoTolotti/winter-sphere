@@ -95,4 +95,55 @@ void main() {
       expect(sqrt(snow.x(f) * snow.x(f)), lessThanOrEqualTo(1));
     }
   });
+
+  group('depth layers', () {
+    // A tall screen, so no flake reaches the ground during these checks.
+    SnowSystem tall() =>
+        SnowSystem(flakeCount: 600, height: 20, random: Random(7));
+
+    List<double> perLayer(SnowSystem s, double Function(int) f) {
+      final sums = [0.0, 0.0, 0.0];
+      final counts = [0, 0, 0];
+      for (var i = 0; i < s.flakeCount; i++) {
+        sums[s.layer[i]] += f(i);
+        counts[s.layer[i]]++;
+      }
+      return [for (var l = 0; l < 3; l++) sums[l] / counts[l]];
+    }
+
+    test('the far layer has the most flakes and the near one the fewest', () {
+      final counts = [0, 0, 0];
+      for (final l in tall().layer) {
+        counts[l]++;
+      }
+      expect(counts[0], greaterThan(counts[1]));
+      expect(counts[1], greaterThan(counts[2]));
+    });
+
+    test('near flakes fall faster than far ones', () {
+      final snow = tall();
+      final start = List.generate(snow.flakeCount, snow.y);
+      run(snow, 1);
+      final fall = perLayer(snow, (i) => snow.y(i) - start[i]);
+      // Clear gaps, not just an order that chance could produce.
+      expect(fall[2], greaterThan(fall[1] * 1.2));
+      expect(fall[1], greaterThan(fall[0] * 1.3));
+    });
+
+    test('a sideways tilt swings near flakes more than far ones', () {
+      final snow = tall()..setGravityFromAccelerometer(-9.8, 0);
+      final start = List.generate(snow.flakeCount, snow.x);
+      run(snow, 0.5);
+      final swing = perLayer(snow, (i) => snow.x(i) - start[i]);
+      expect(swing[2], greaterThan(swing[1] * 1.3));
+      expect(swing[1], greaterThan(swing[0] * 1.5));
+    });
+
+    test('a shake throws near flakes harder than far ones', () {
+      final snow = tall()..stir(intensity: 1, swirl: 0);
+      final speed = perLayer(snow, snow.speed);
+      expect(speed[2], greaterThan(speed[1] * 1.1));
+      expect(speed[1], greaterThan(speed[0] * 1.1));
+    });
+  });
 }
