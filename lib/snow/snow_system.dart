@@ -33,6 +33,13 @@ class SnowSystem {
       _x[i] = _random.nextDouble();
       _y[i] = _random.nextDouble() * floor;
     }
+    // One buffer per depth layer, reused every frame: the painter reads the
+    // positions sixty times a second or more, and fresh lists each time
+    // would keep the garbage collector busy.
+    _layerPoints = [
+      for (var l = 0; l < layerShare.length; l++)
+        Float32List(2 * layer.where((v) => v == l).length),
+    ];
   }
 
   final int flakeCount;
@@ -48,6 +55,8 @@ class SnowSystem {
   /// Depth layer of each flake: 0 far, 1 middle, 2 near. Each layer moves
   /// with its own physics, and the painter draws it in one batch.
   late final Uint8List layer;
+
+  late final List<Float32List> _layerPoints;
 
   /// Share of the flakes in each layer. The far layer has the most, like
   /// real snow seen through a window.
@@ -303,12 +312,10 @@ class SnowSystem {
 
   /// Positions of the flakes of one depth layer, as x0, y0, x1, y1, … in
   /// width units. The painter scales them and draws them in one call.
+  ///
+  /// The list is reused: the next call for the same layer overwrites it.
   Float32List positionsForLayer(int sizeClass) {
-    var count = 0;
-    for (var i = 0; i < flakeCount; i++) {
-      if (layer[i] == sizeClass) count++;
-    }
-    final points = Float32List(count * 2);
+    final points = _layerPoints[sizeClass];
     var j = 0;
     for (var i = 0; i < flakeCount; i++) {
       if (layer[i] != sizeClass) continue;

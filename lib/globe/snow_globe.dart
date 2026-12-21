@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -9,6 +8,7 @@ import '../motion/motion_source.dart';
 import '../scenes/city_scene.dart';
 import '../scenes/pixel_art.dart';
 import '../snow/snow_system.dart';
+import 'snow_ground.dart';
 import 'snow_painter.dart';
 
 /// The whole screen is the inside of the globe: the city scene with snow
@@ -117,27 +117,10 @@ class _SnowGlobeState extends State<SnowGlobe>
     final surfaces = List<SnowSurface?>.filled(3, null);
     for (final layer in art.layers) {
       final s = layer.surface;
-      if (s != null) surfaces[s.snowLayer] = _toSnow(s, box, size.width);
+      if (s != null) surfaces[s.snowLayer] = snowSurfaceFor(s, box, size.width);
     }
     _snow.setSurfaces(surfaces);
     _slideSurfaces();
-  }
-
-  /// Outline heights from canvas pixels to width units. Each sample sits at
-  /// the middle of its column.
-  static SnowSurface _toSnow(PixelSurface s, PixelLayout box, double w) {
-    final n = s.tops.length;
-    final heights = Float64List(n);
-    for (var k = 0; k < n; k++) {
-      final top = s.tops[k];
-      heights[k] = top < 0 ? double.nan : (box.top + top * box.scale) / w;
-    }
-    final column = box.width / n;
-    return SnowSurface(
-      heights,
-      left: (box.left + column / 2) / w,
-      width: (box.width - column) / w,
-    );
   }
 
   /// Moves each outline with the layer it belongs to.
