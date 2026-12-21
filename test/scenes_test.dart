@@ -33,20 +33,17 @@ void main() {
     });
   }
 
-  test('pixel-art layers exist with the declared size', () async {
-    final layers = [
-      for (final scene in Catalog.scenes)
-        if (scene.pixelArt case final art?) ...[...art.back, ...art.front],
-    ];
-    expect(layers, isNotEmpty);
-    for (final layer in layers) {
-      final bytes = File(layer.asset).readAsBytesSync();
+  test('pixel-art pictures exist with the declared size', () async {
+    final pictures = [for (final scene in Catalog.scenes) ?scene.pixelArt];
+    expect(pictures, isNotEmpty);
+    for (final art in pictures) {
+      final bytes = File(art.asset).readAsBytesSync();
       final codec = await instantiateImageCodec(bytes);
       final image = (await codec.getNextFrame()).image;
       expect(
         (image.width, image.height),
-        (layer.pixelWidth, layer.pixelHeight),
-        reason: layer.asset,
+        (art.pixelWidth, art.pixelHeight),
+        reason: art.asset,
       );
     }
   });

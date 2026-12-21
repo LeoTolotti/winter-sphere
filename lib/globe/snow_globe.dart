@@ -44,7 +44,7 @@ class _SnowGlobeState extends State<SnowGlobe>
   final _snow = SnowSystem();
   final _frame = ValueNotifier<int>(0);
 
-  /// Sideways tilt, eased, for the pixel-art layers to slide with.
+  /// Sideways tilt, eased, for the pixel-art picture to slide with.
   final _tilt = ValueNotifier<double>(0);
   late final Ticker _ticker;
   Duration _last = Duration.zero;

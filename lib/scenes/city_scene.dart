@@ -51,8 +51,8 @@ class CityScene {
   /// Optional scenery behind the city, drawn before the skyline.
   final BackdropPainter? backdrop;
 
-  /// When set, the city is drawn from pixel-art images instead of
-  /// [landmark], [backdrop] and the generic skyline.
+  /// When set, the city is a full-screen pixel-art picture instead of
+  /// [landmark], [backdrop], the generic skyline and the snowy ground.
   final PixelArt? pixelArt;
 }
 

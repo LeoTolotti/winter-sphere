@@ -18,58 +18,20 @@ abstract final class Catalog {
       skylineSeed: 4,
       skylineHeight: 0.2,
     ),
-    // Test: Paris drawn from pixel-art strips, to compare with the vector
-    // version above.
+    // Test: Paris as one full-screen pixel-art picture, to compare with the
+    // vector version above.
     CityScene(
       id: 'paris-pixel',
       city: 'Paris (pixel)',
       country: 'France',
-      // Matches the top of the sky strip, so its clouds blend in.
-      skyTop: Color(0xFF070C2A),
-      skyBottom: Color(0xFF03154A),
+      // The colour at the top of the picture, so the sky above it matches.
+      skyTop: Color(0xFF00022E),
+      skyBottom: Color(0xFF00022E),
       landmark: Landmarks.eiffelTower,
       pixelArt: PixelArt(
-        [
-          PixelLayer(
-            'assets/scenes/paris_pixel/sky.png',
-            pixelWidth: 1051,
-            pixelHeight: 224,
-            // Low enough that the strip's flat bottom edge hides behind the
-            // solid part of the far skyline.
-            bottom: -0.19,
-            depth: 0.1,
-          ),
-          PixelLayer(
-            'assets/scenes/paris_pixel/far.png',
-            pixelWidth: 1031,
-            pixelHeight: 182,
-            bottom: -0.16,
-            depth: 0.25,
-          ),
-          PixelLayer(
-            'assets/scenes/paris_pixel/landmark.png',
-            pixelWidth: 1039,
-            pixelHeight: 270,
-            bottom: -0.1,
-            depth: 0.45,
-          ),
-          PixelLayer(
-            'assets/scenes/paris_pixel/buildings.png',
-            pixelWidth: 1050,
-            pixelHeight: 185,
-            bottom: -0.03,
-            depth: 0.7,
-          ),
-        ],
-        [
-          PixelLayer(
-            'assets/scenes/paris_pixel/foreground.png',
-            pixelWidth: 1049,
-            pixelHeight: 155,
-            bottom: 0.1,
-            depth: 1,
-          ),
-        ],
+        'assets/scenes/paris_pixel.webp',
+        pixelWidth: 941,
+        pixelHeight: 1672,
       ),
     ),
     CityScene(

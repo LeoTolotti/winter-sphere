@@ -6,9 +6,9 @@ import '../theme/palette.dart';
 import 'city_scene.dart';
 import 'paint_kit.dart';
 
-/// Which part of a scene to paint. Pixel-art scenes take only the sky and
-/// the snowy ground from here and draw the rest from images.
-enum ScenePart { all, sky, ground }
+/// Which part of a scene to paint. Pixel-art scenes take only the sky from
+/// here and draw the rest from a picture.
+enum ScenePart { all, sky }
 
 /// Paints a whole scene: sky, moon and stars, city, landmark, snowy ground
 /// and the snowman in front. Works at any size, so the scene menu reuses it
@@ -33,11 +33,6 @@ class ScenePainter extends CustomPainter {
     final ground = size.height * groundLevel;
     final full = Offset.zero & size;
 
-    if (part == ScenePart.ground) {
-      _ground(canvas, size, ground);
-      return;
-    }
-
     canvas.drawRect(
       full,
       Paint()
@@ -49,7 +44,7 @@ class ScenePainter extends CustomPainter {
     );
 
     _stars(canvas, size, ground);
-    // The pixel-art sky strip brings its own moon.
+    // The pixel-art picture brings its own moon.
     if (part == ScenePart.sky) return;
     _moon(canvas, Offset(s * scene.moonX, size.height * 0.13), s * 0.07);
 
