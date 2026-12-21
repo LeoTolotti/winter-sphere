@@ -6,7 +6,7 @@ import '../scenes/pixel_art.dart';
 import '../scenes/scene_painter.dart';
 import '../theme/palette.dart';
 
-/// Bottom sheet with a drawn thumbnail of every capital. Returns the chosen
+/// Bottom sheet with a drawn thumbnail of every city. Returns the chosen
 /// scene, or null when dismissed.
 Future<CityScene?> showScenePicker(BuildContext context, CityScene current) {
   return showModalBottomSheet<CityScene>(

@@ -3,9 +3,11 @@ import 'dart:ui';
 import 'city_scene.dart';
 import 'landmarks.dart';
 import 'paris_contours.dart';
+import 'rio_contours.dart';
 import 'pixel_art.dart';
 
-/// The capitals the globe can show, in menu order.
+/// The cities the globe can show, in menu order: twelve capitals and Rio de
+/// Janeiro.
 abstract final class Catalog {
   static const scenes = <CityScene>[
     // Paris in layered pixel art. The layers share a 1440x3200 canvas. The
@@ -40,6 +42,41 @@ abstract final class Catalog {
             'assets/scenes/paris/05_foreground.png',
             depth: 1,
             surface: PixelSurface(ParisContours.foreground, snowLayer: 2),
+          ),
+        ],
+        canvasWidth: 1440,
+        canvasHeight: 3200,
+      ),
+    ),
+    // Rio de Janeiro in layered pixel art, on the same canvas and depths
+    // as Paris. It is not a capital, but it is the city the pack was made
+    // for alongside Paris.
+    CityScene(
+      id: 'rio',
+      city: 'Rio de Janeiro',
+      country: 'Brazil',
+      skyTop: Color(0xFF030933),
+      skyBottom: Color(0xFF001255),
+      // Snow settles on the promenade along the bottom edge.
+      snowLine: 0.95,
+      pixelArt: PixelArt(
+        [
+          PixelLayer('assets/scenes/rio/01_sky.png', depth: -0.8),
+          PixelLayer('assets/scenes/rio/02_clouds.png', depth: -0.6),
+          PixelLayer(
+            'assets/scenes/rio/03_landmarks.png',
+            depth: -0.25,
+            surface: PixelSurface(RioContours.landmarks, snowLayer: 0),
+          ),
+          PixelLayer(
+            'assets/scenes/rio/04_city_water.png',
+            depth: 0.2,
+            surface: PixelSurface(RioContours.cityWater, snowLayer: 1),
+          ),
+          PixelLayer(
+            'assets/scenes/rio/05_foreground.png',
+            depth: 1,
+            surface: PixelSurface(RioContours.foreground, snowLayer: 2),
           ),
         ],
         canvasWidth: 1440,

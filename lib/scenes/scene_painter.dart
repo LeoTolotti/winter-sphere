@@ -54,7 +54,7 @@ class ScenePainter extends CustomPainter {
       scene.skylineHeight,
       Kit.building,
     );
-    scene.landmark(canvas, s, s * scene.landmarkX, ground);
+    scene.landmark?.call(canvas, s, s * scene.landmarkX, ground);
 
     _ground(canvas, size, ground);
     if (showForeground) {

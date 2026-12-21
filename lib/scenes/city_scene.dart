@@ -21,7 +21,7 @@ class CityScene {
     required this.country,
     required this.skyTop,
     required this.skyBottom,
-    required this.landmark,
+    this.landmark,
     this.landmarkX = 0.5,
     this.moonX = 0.78,
     this.skylineSeed = 1,
@@ -29,7 +29,10 @@ class CityScene {
     this.backdrop,
     this.pixelArt,
     this.snowLine = groundLevel,
-  });
+  }) : assert(
+         landmark != null || pixelArt != null,
+         'A painted scene needs a landmark.',
+       );
 
   /// Stable id, used to remember the last scene.
   final String id;
@@ -37,7 +40,9 @@ class CityScene {
   final String country;
   final Color skyTop;
   final Color skyBottom;
-  final LandmarkPainter landmark;
+
+  /// The drawn monument. Pixel-art scenes carry theirs in the picture.
+  final LandmarkPainter? landmark;
 
   /// Landmark centre, as a fraction of the screen width.
   final double landmarkX;

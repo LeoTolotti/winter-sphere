@@ -1,6 +1,6 @@
 # WinterSphere
 
-The whole phone becomes a snow globe. Pick one of twelve capitals under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
+The whole phone becomes a snow globe. Pick one of twelve capitals, or Rio de Janeiro, under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
 
 **Try it on your phone:** https://leotolotti.github.io/winter-sphere/
 
@@ -8,7 +8,7 @@ The whole phone becomes a snow globe. Pick one of twelve capitals under a winter
 
 - **Real snow physics.** About 220 flakes fall with gravity, drag and a little drift, then settle into a layer on the ground. Tilting the phone moves the snow toward the low side; shaking throws it back into the air.
 - **Snow with depth.** The flakes sit in three layers. Far ones are small, faint and slow and barely follow a tilt; near ones are large, fall faster and swing the most.
-- **Twelve snowy capitals.** Paris, London, Rome, Tokyo, Washington D.C., Moscow, Berlin, Brasília, Madrid, Beijing, Ottawa and Buenos Aires. Paris is layered pixel art: tilt the phone and the sky and landmarks slide one way while the city and the trees in front slide the other, and snow settles on its roofs, trees and monuments; the other landmarks are drawn with `CustomPainter` paths, with no images.
+- **Twelve snowy capitals and Rio.** Paris, London, Rome, Tokyo, Washington D.C., Moscow, Berlin, Brasília, Madrid, Beijing, Ottawa and Buenos Aires, plus Rio de Janeiro. Paris and Rio are layered pixel art: tilt the phone and the sky and landmarks slide one way while the city and the trees in front slide the other, and snow settles on their roofs, trees and monuments; the other landmarks are drawn with `CustomPainter` paths, with no images.
 - **Send a globe.** Write up to 140 characters and copy a link. Whoever opens it lands on your city with your message on top.
 - **Works in the browser.** The web demo reads the phone's motion through the standard `devicemotion` event and shows an "Enable motion" button where Safari on iPhone asks for permission. Browsers on iPhone report the axes with the opposite sign, so the demo flips them there.
 
