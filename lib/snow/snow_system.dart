@@ -88,6 +88,50 @@ class SnowSystem {
   /// The ground line in width units: snow cannot fall below it.
   double get floor => _height * _groundLevel;
 
+  /// Ground under each depth layer, when the scene has outlines to land on
+  /// (roofs, trees, landmarks). Null keeps the flat floor.
+  final _surfaces = List<SnowSurface?>.filled(3, null);
+
+  /// How far each layer's ground is slid sideways, in width units, so it
+  /// follows the scene's parallax.
+  final surfaceShift = Float64List(3);
+  final _lastShift = Float64List(3);
+
+  /// Settled snow on an outline sits closer to it than on the floor, so it
+  /// reads as snow on a roof, not snow floating over it.
+  static const _outlineRest = 0.35;
+
+  /// A step up taller than this, in width units, stops a flake sliding
+  /// sideways: it is the wall of a building, not a bump.
+  static const wallHeight = 0.012;
+
+  /// Gives each depth layer its own ground. Flakes that would start inside
+  /// the new ground are moved to a random height above it.
+  void setSurfaces(List<SnowSurface?> surfaces) {
+    for (var l = 0; l < 3; l++) {
+      _surfaces[l] = l < surfaces.length ? surfaces[l] : null;
+      surfaceShift[l] = 0;
+      _lastShift[l] = 0;
+    }
+    for (var i = 0; i < flakeCount; i++) {
+      final top = groundAt(layer[i], _x[i]) - _restOn(i, _x[i]);
+      if (_y[i] > top) _y[i] = _random.nextDouble() * top;
+    }
+  }
+
+  /// Height of the ground under [x] for depth layer [l], in width units:
+  /// the layer's outline where it has one, never below the floor.
+  double groundAt(int l, double x) {
+    final surface = _surfaces[l];
+    if (surface == null) return floor;
+    return min(floor, surface.heightAt(x - surfaceShift[l]));
+  }
+
+  double _restOn(int i, double x) {
+    final onOutline = groundAt(layer[i], x) < floor;
+    return _rest[i] * (onOutline ? _outlineRest : 1);
+  }
+
   /// Direction of gravity on screen. Defaults to straight down;
   /// [setGravityFromAccelerometer] tilts it.
   double gravityX = 0;
@@ -174,7 +218,7 @@ class SnowSystem {
   bool _onSurface(int i) {
     const touch = 0.01;
     final r = _rest[i];
-    return _y[i] >= floor - r - touch ||
+    return _y[i] >= groundAt(layer[i], _x[i]) - _restOn(i, _x[i]) - touch ||
         _y[i] <= r + touch ||
         _x[i] <= r + touch ||
         _x[i] >= 1 - r - touch;
@@ -189,7 +233,9 @@ class SnowSystem {
     _time += step;
     final damping = exp(-drag * step);
     final surfaceDamping = exp(-surfaceFriction * step);
-    final bottom = floor;
+    // Snow lying on a sliding outline rides along with it.
+    final moved = [for (var l = 0; l < 3; l++) surfaceShift[l] - _lastShift[l]];
+    final carry = moved.any((m) => m != 0);
     final gx = [
       for (var l = 0; l < 3; l++)
         gravityX * gravityStrength * layerFall[l] * layerTilt[l],
@@ -200,6 +246,14 @@ class SnowSystem {
 
     for (var i = 0; i < flakeCount; i++) {
       final l = layer[i];
+      if (carry && moved[l] != 0 && _surfaces[l] != null) {
+        final ground = groundAt(l, _x[i]);
+        if (ground < floor && _y[i] >= ground - _restOn(i, _x[i]) - 0.004) {
+          _x[i] += moved[l];
+        }
+      }
+      final px = _x[i];
+      final py = _y[i];
       // Gentle sideways drift so falling snow does not move in straight lines.
       final drift = sin(_time * 1.3 + _phase[i]) * 0.05 * layerSway[l];
       _vx[i] = (_vx[i] + (gx[l] + drift) * step) * damping;
@@ -211,9 +265,19 @@ class SnowSystem {
       // hits a surface loses the speed going into it and slides along it.
       final r = _rest[i];
       var touched = false;
-      if (_y[i] > bottom - r) {
-        _y[i] = bottom - r;
-        if (_vy[i] > 0) _vy[i] = 0;
+      var ground = groundAt(l, _x[i]) - _restOn(i, _x[i]);
+      if (_y[i] > ground) {
+        // Moving sideways into ground well above the flake means running
+        // into a wall: it stays on its side and loses the sideways speed.
+        if (_x[i] != px && ground < py - wallHeight) {
+          _x[i] = px;
+          _vx[i] = 0;
+          ground = groundAt(l, px) - _restOn(i, px);
+        }
+        if (_y[i] > ground) {
+          _y[i] = ground;
+          if (_vy[i] > 0) _vy[i] = 0;
+        }
         touched = true;
       } else if (_y[i] < r) {
         _y[i] = r;
@@ -234,6 +298,7 @@ class SnowSystem {
         _vy[i] *= surfaceDamping;
       }
     }
+    _lastShift.setAll(0, surfaceShift);
   }
 
   /// Positions of the flakes of one depth layer, as x0, y0, x1, y1, … in
@@ -251,5 +316,25 @@ class SnowSystem {
       points[j++] = _y[i];
     }
     return points;
+  }
+}
+
+/// The ground under one depth layer of snow: heights sampled evenly from
+/// [left] to [left] + [width], all in width units. NaN marks a gap, where
+/// snow falls through to the floor.
+class SnowSurface {
+  SnowSurface(this.heights, {required this.left, required this.width})
+    : assert(heights.length > 1);
+
+  final Float64List heights;
+  final double left;
+  final double width;
+
+  /// Height at [x]; the nearest sample, so walls stay sharp.
+  double heightAt(double x) {
+    final n = heights.length;
+    final i = ((x - left) / width * (n - 1)).round().clamp(0, n - 1);
+    final h = heights[i];
+    return h.isNaN ? double.infinity : h;
   }
 }

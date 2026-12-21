@@ -64,6 +64,18 @@ flutter:
 
   assets:
     - assets/scenes/paris/
+    - assets/scenes/london/
+    - assets/scenes/rome/
+    - assets/scenes/tokyo/
+    - assets/scenes/washington/
+    - assets/scenes/moscow/
+    - assets/scenes/berlin/
+    - assets/scenes/brasilia/
+    - assets/scenes/madrid/
+    - assets/scenes/beijing/
+    - assets/scenes/ottawa/
+    - assets/scenes/buenos-aires/
+    - assets/scenes/rio/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

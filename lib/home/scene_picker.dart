@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import '../scenes/catalog.dart';
 import '../scenes/city_scene.dart';
 import '../scenes/pixel_art.dart';
-import '../scenes/scene_painter.dart';
 import '../theme/palette.dart';
 
-/// Bottom sheet with a drawn thumbnail of every capital. Returns the chosen
+/// Bottom sheet with a drawn thumbnail of every city. Returns the chosen
 /// scene, or null when dismissed.
 Future<CityScene?> showScenePicker(BuildContext context, CityScene current) {
   return showModalBottomSheet<CityScene>(
@@ -85,12 +84,7 @@ class _SceneTile extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: scene.pixelArt != null
-                      ? PixelSceneView(scene: scene, thumbnail: true)
-                      : CustomPaint(
-                          painter: ScenePainter(scene, showForeground: false),
-                          size: Size.infinite,
-                        ),
+                  child: PixelSceneView(scene: scene, thumbnail: true),
                 ),
               ),
             ),

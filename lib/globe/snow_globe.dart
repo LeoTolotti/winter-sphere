@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -7,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion_source.dart';
 import '../scenes/city_scene.dart';
 import '../scenes/pixel_art.dart';
-import '../scenes/scene_painter.dart';
 import '../snow/snow_system.dart';
 import 'snow_painter.dart';
 
@@ -46,6 +46,15 @@ class _SnowGlobeState extends State<SnowGlobe>
 
   /// Sideways tilt, eased, for the pixel-art layers to slide with.
   final _tilt = ValueNotifier<double>(0);
+
+  /// A small tilt already slides the layers far: about 24 degrees uses all
+  /// the room they have.
+  static const _tiltGain = 2.5;
+
+  /// The screen and scene the snow's ground was last fitted to.
+  (String, Size)? _fittedTo;
+  PixelLayout? _layout;
+  double _screenWidth = 1;
   late final Ticker _ticker;
   Duration _last = Duration.zero;
   final _subscriptions = <StreamSubscription<Object>>[];
@@ -89,11 +98,58 @@ class _SnowGlobeState extends State<SnowGlobe>
     _last = elapsed;
     _snow.update(dt);
     _frame.value++;
-    if (widget.scene.pixelArt != null) {
-      // Ease toward the gravity's direction so the layers glide, not jump.
-      final next =
-          _tilt.value + (_snow.gravityX - _tilt.value) * min(1, dt * 4);
-      if ((next - _tilt.value).abs() > 1e-4) _tilt.value = next;
+    // Ease toward the gravity's direction so the layers glide, not jump.
+    final target = (_snow.gravityX * _tiltGain).clamp(-1.0, 1.0);
+    final next = _tilt.value + (target - _tilt.value) * min(1, dt * 5);
+    if ((next - _tilt.value).abs() > 1e-4) _tilt.value = next;
+    _slideSurfaces();
+  }
+
+  /// Fits the snow's ground to the scene's outlines on this screen, so
+  /// flakes land on roofs and trees instead of only the floor.
+  void _fitSurfaces(Size size) {
+    final key = (widget.scene.id, size);
+    if (key == _fittedTo) return;
+    _fittedTo = key;
+    _screenWidth = size.width;
+    final art = widget.scene.pixelArt;
+    final box = _layout = art.layout(size);
+    final surfaces = List<SnowSurface?>.filled(3, null);
+    for (final layer in art.layers) {
+      final s = layer.surface;
+      if (s != null) surfaces[s.snowLayer] = _toSnow(s, box, size.width);
+    }
+    _snow.setSurfaces(surfaces);
+    _slideSurfaces();
+  }
+
+  /// Outline heights from canvas pixels to width units. Each sample sits at
+  /// the middle of its column.
+  static SnowSurface _toSnow(PixelSurface s, PixelLayout box, double w) {
+    final n = s.tops.length;
+    final heights = Float64List(n);
+    for (var k = 0; k < n; k++) {
+      final top = s.tops[k];
+      heights[k] = top < 0 ? double.nan : (box.top + top * box.scale) / w;
+    }
+    final column = box.width / n;
+    return SnowSurface(
+      heights,
+      left: (box.left + column / 2) / w,
+      width: (box.width - column) / w,
+    );
+  }
+
+  /// Moves each outline with the layer it belongs to.
+  void _slideSurfaces() {
+    final art = widget.scene.pixelArt;
+    final box = _layout;
+    if (box == null) return;
+    for (final layer in art.layers) {
+      final s = layer.surface;
+      if (s == null) continue;
+      _snow.surfaceShift[s.snowLayer] =
+          box.slide(layer, _tilt.value) / _screenWidth;
     }
   }
 
@@ -131,7 +187,9 @@ class _SnowGlobeState extends State<SnowGlobe>
           if ((height - _snow.height).abs() > 1e-3 ||
               snowLine != _snow.groundLevel) {
             _snow.resize(height: height, groundLevel: snowLine);
+            _fittedTo = null;
           }
+          _fitSurfaces(size);
         }
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -144,9 +202,7 @@ class _SnowGlobeState extends State<SnowGlobe>
               fit: StackFit.expand,
               children: [
                 RepaintBoundary(
-                  child: widget.scene.pixelArt != null
-                      ? PixelSceneView(scene: widget.scene, tilt: _tilt)
-                      : CustomPaint(painter: ScenePainter(widget.scene)),
+                  child: PixelSceneView(scene: widget.scene, tilt: _tilt),
                 ),
                 RepaintBoundary(
                   child: CustomPaint(
