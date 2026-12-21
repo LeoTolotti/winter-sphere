@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'city_scene.dart';
 import 'landmarks.dart';
+import 'pixel_art.dart';
 
 /// The capitals the globe can show, in menu order.
 abstract final class Catalog {
@@ -16,6 +17,60 @@ abstract final class Catalog {
       moonX: 0.8,
       skylineSeed: 4,
       skylineHeight: 0.2,
+    ),
+    // Test: Paris drawn from pixel-art strips, to compare with the vector
+    // version above.
+    CityScene(
+      id: 'paris-pixel',
+      city: 'Paris (pixel)',
+      country: 'France',
+      // Matches the top of the sky strip, so its clouds blend in.
+      skyTop: Color(0xFF070C2A),
+      skyBottom: Color(0xFF03154A),
+      landmark: Landmarks.eiffelTower,
+      pixelArt: PixelArt(
+        [
+          PixelLayer(
+            'assets/scenes/paris_pixel/sky.png',
+            pixelWidth: 318,
+            pixelHeight: 86,
+            // Low enough that the strip's flat bottom edge hides behind the
+            // solid part of the far skyline.
+            bottom: -0.27,
+            depth: 0.1,
+          ),
+          PixelLayer(
+            'assets/scenes/paris_pixel/far.png',
+            pixelWidth: 319,
+            pixelHeight: 80,
+            bottom: -0.2,
+            depth: 0.25,
+          ),
+          PixelLayer(
+            'assets/scenes/paris_pixel/landmark.png',
+            pixelWidth: 316,
+            pixelHeight: 110,
+            bottom: -0.12,
+            depth: 0.45,
+          ),
+          PixelLayer(
+            'assets/scenes/paris_pixel/buildings.png',
+            pixelWidth: 319,
+            pixelHeight: 69,
+            bottom: -0.02,
+            depth: 0.7,
+          ),
+        ],
+        [
+          PixelLayer(
+            'assets/scenes/paris_pixel/foreground.png',
+            pixelWidth: 319,
+            pixelHeight: 76,
+            bottom: 0.12,
+            depth: 1,
+          ),
+        ],
+      ),
     ),
     CityScene(
       id: 'london',

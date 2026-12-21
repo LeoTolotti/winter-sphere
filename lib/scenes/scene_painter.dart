@@ -6,13 +6,22 @@ import '../theme/palette.dart';
 import 'city_scene.dart';
 import 'paint_kit.dart';
 
+/// Which part of a scene to paint. Pixel-art scenes take only the sky and
+/// the snowy ground from here and draw the rest from images.
+enum ScenePart { all, sky, ground }
+
 /// Paints a whole scene: sky, moon and stars, city, landmark, snowy ground
 /// and the snowman in front. Works at any size, so the scene menu reuses it
 /// for the thumbnails.
 class ScenePainter extends CustomPainter {
-  const ScenePainter(this.scene, {this.showForeground = true});
+  const ScenePainter(
+    this.scene, {
+    this.showForeground = true,
+    this.part = ScenePart.all,
+  });
 
   final CityScene scene;
+  final ScenePart part;
 
   /// Trees and snowman in front. Hidden in thumbnails, where they would cover
   /// the landmark.
@@ -23,6 +32,11 @@ class ScenePainter extends CustomPainter {
     final s = size.width;
     final ground = size.height * groundLevel;
     final full = Offset.zero & size;
+
+    if (part == ScenePart.ground) {
+      _ground(canvas, size, ground);
+      return;
+    }
 
     canvas.drawRect(
       full,
@@ -35,6 +49,8 @@ class ScenePainter extends CustomPainter {
     );
 
     _stars(canvas, size, ground);
+    // The pixel-art sky strip brings its own moon.
+    if (part == ScenePart.sky) return;
     _moon(canvas, Offset(s * scene.moonX, size.height * 0.13), s * 0.07);
 
     scene.backdrop?.call(canvas, size, ground);
@@ -124,5 +140,6 @@ class ScenePainter extends CustomPainter {
   @override
   bool shouldRepaint(ScenePainter oldDelegate) =>
       oldDelegate.scene != scene ||
-      oldDelegate.showForeground != showForeground;
+      oldDelegate.showForeground != showForeground ||
+      oldDelegate.part != part;
 }

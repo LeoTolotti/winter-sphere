@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion_source.dart';
 import '../scenes/city_scene.dart';
+import '../scenes/pixel_art.dart';
 import '../scenes/scene_painter.dart';
 import '../snow/snow_system.dart';
 import 'snow_painter.dart';
@@ -41,6 +43,9 @@ class _SnowGlobeState extends State<SnowGlobe>
     with SingleTickerProviderStateMixin {
   final _snow = SnowSystem();
   final _frame = ValueNotifier<int>(0);
+
+  /// Sideways tilt, eased, for the pixel-art layers to slide with.
+  final _tilt = ValueNotifier<double>(0);
   late final Ticker _ticker;
   Duration _last = Duration.zero;
   final _subscriptions = <StreamSubscription<Object>>[];
@@ -84,6 +89,12 @@ class _SnowGlobeState extends State<SnowGlobe>
     _last = elapsed;
     _snow.update(dt);
     _frame.value++;
+    if (widget.scene.pixelArt != null) {
+      // Ease toward the gravity's direction so the layers glide, not jump.
+      final next =
+          _tilt.value + (_snow.gravityX - _tilt.value) * min(1, dt * 4);
+      if ((next - _tilt.value).abs() > 1e-4) _tilt.value = next;
+    }
   }
 
   void _onDrag(DragUpdateDetails details, double width) {
@@ -105,6 +116,7 @@ class _SnowGlobeState extends State<SnowGlobe>
     if (widget.controller?._state == this) widget.controller?._state = null;
     _ticker.dispose();
     _frame.dispose();
+    _tilt.dispose();
     super.dispose();
   }
 
@@ -130,7 +142,9 @@ class _SnowGlobeState extends State<SnowGlobe>
               fit: StackFit.expand,
               children: [
                 RepaintBoundary(
-                  child: CustomPaint(painter: ScenePainter(widget.scene)),
+                  child: widget.scene.pixelArt != null
+                      ? PixelSceneView(scene: widget.scene, tilt: _tilt)
+                      : CustomPaint(painter: ScenePainter(widget.scene)),
                 ),
                 RepaintBoundary(
                   child: CustomPaint(
