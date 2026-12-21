@@ -29,7 +29,7 @@ class SnowSystem {
       // spreads settled snow into a layer instead of a single line.
       _rest[i] = _random.nextDouble() * 0.035;
       _phase[i] = _random.nextDouble() * pi * 2;
-      layer[i] = _random.nextInt(3);
+      layer[i] = _pickLayer(_random.nextDouble());
       _x[i] = _random.nextDouble();
       _y[i] = _random.nextDouble() * floor;
     }
@@ -45,9 +45,36 @@ class SnowSystem {
   late final Float64List _rest;
   late final Float64List _phase;
 
-  /// Size class of each flake (0 small, 1 medium, 2 large), used by the
-  /// painter to draw flakes in three batches.
+  /// Depth layer of each flake: 0 far, 1 middle, 2 near. Each layer moves
+  /// with its own physics, and the painter draws it in one batch.
   late final Uint8List layer;
+
+  /// Share of the flakes in each layer. The far layer has the most, like
+  /// real snow seen through a window.
+  static const layerShare = [0.45, 0.33, 0.22];
+
+  /// Gravity in each layer, relative to the middle: far flakes drift down
+  /// slowly, near ones fall faster.
+  static const layerFall = [0.65, 1.0, 1.35];
+
+  /// How much each layer follows a sideways tilt. Near flakes swing more,
+  /// which reads as depth.
+  static const layerTilt = [0.45, 0.75, 1.0];
+
+  /// How hard a shake throws each layer.
+  static const layerShake = [0.75, 1.0, 1.25];
+
+  /// Width of each layer's gentle sideways sway.
+  static const layerSway = [0.6, 1.0, 1.4];
+
+  static int _pickLayer(double roll) {
+    var total = 0.0;
+    for (var l = 0; l < layerShare.length - 1; l++) {
+      total += layerShare[l];
+      if (roll < total) return l;
+    }
+    return layerShare.length - 1;
+  }
 
   double _height;
   double _groundLevel;
@@ -123,12 +150,13 @@ class SnowSystem {
     final centreX = 0.5;
     final centreY = floor / 2;
     for (var i = 0; i < flakeCount; i++) {
+      final force = intensity * layerShake[layer[i]];
       final angle = _random.nextDouble() * pi * 2;
-      final kick = intensity * (0.4 + _random.nextDouble() * 0.9);
+      final kick = force * (0.4 + _random.nextDouble() * 0.9);
       // Snow lying on a surface is lifted against gravity, so a shake throws
       // the pile back up into the air.
       final lift = _onSurface(i)
-          ? intensity * (0.9 + _random.nextDouble() * 0.8)
+          ? force * (0.9 + _random.nextDouble() * 0.8)
           : 0.0;
       _vx[i] +=
           cos(angle) * kick -
@@ -161,15 +189,21 @@ class SnowSystem {
     _time += step;
     final damping = exp(-drag * step);
     final surfaceDamping = exp(-surfaceFriction * step);
-    final gx = gravityX * gravityStrength;
-    final gy = gravityY * gravityStrength;
     final bottom = floor;
+    final gx = [
+      for (var l = 0; l < 3; l++)
+        gravityX * gravityStrength * layerFall[l] * layerTilt[l],
+    ];
+    final gy = [
+      for (var l = 0; l < 3; l++) gravityY * gravityStrength * layerFall[l],
+    ];
 
     for (var i = 0; i < flakeCount; i++) {
+      final l = layer[i];
       // Gentle sideways drift so falling snow does not move in straight lines.
-      final drift = sin(_time * 1.3 + _phase[i]) * 0.05;
-      _vx[i] = (_vx[i] + (gx + drift) * step) * damping;
-      _vy[i] = (_vy[i] + gy * step) * damping;
+      final drift = sin(_time * 1.3 + _phase[i]) * 0.05 * layerSway[l];
+      _vx[i] = (_vx[i] + (gx[l] + drift) * step) * damping;
+      _vy[i] = (_vy[i] + gy[l] * step) * damping;
       _x[i] += _vx[i] * step;
       _y[i] += _vy[i] * step;
 
@@ -202,7 +236,7 @@ class SnowSystem {
     }
   }
 
-  /// Positions of the flakes of one [sizeClass], as x0, y0, x1, y1, … in
+  /// Positions of the flakes of one depth layer, as x0, y0, x1, y1, … in
   /// width units. The painter scales them and draws them in one call.
   Float32List positionsForLayer(int sizeClass) {
     var count = 0;

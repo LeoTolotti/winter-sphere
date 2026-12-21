@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../scenes/catalog.dart';
 import '../scenes/city_scene.dart';
+import '../scenes/pixel_art.dart';
 import '../scenes/scene_painter.dart';
 import '../theme/palette.dart';
 
@@ -84,10 +85,12 @@ class _SceneTile extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: CustomPaint(
-                    painter: ScenePainter(scene, showForeground: false),
-                    size: Size.infinite,
-                  ),
+                  child: scene.pixelArt != null
+                      ? PixelSceneView(scene: scene, thumbnail: true)
+                      : CustomPaint(
+                          painter: ScenePainter(scene, showForeground: false),
+                          size: Size.infinite,
+                        ),
                 ),
               ),
             ),

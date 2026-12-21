@@ -4,6 +4,7 @@ import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
+import 'browser_tilt.dart';
 import 'motion_source.dart';
 import 'shake_detector.dart';
 
@@ -15,6 +16,12 @@ MotionSource motionSource() => _DeviceMotionSource();
 MotionPermission motionPermission() => _SafariMotionPermission();
 
 class _DeviceMotionSource implements MotionSource {
+  final _appleTouch = isAppleTouch(
+    userAgent: web.window.navigator.userAgent,
+    platform: web.window.navigator.platform,
+    maxTouchPoints: web.window.navigator.maxTouchPoints,
+  );
+
   Stream<web.DeviceMotionEvent> get _events =>
       web.EventStreamProviders.deviceMotionEvent.forTarget(web.window);
 
@@ -22,7 +29,7 @@ class _DeviceMotionSource implements MotionSource {
   Stream<Tilt> get tilt => _events
       .map((e) => e.accelerationIncludingGravity)
       .where((a) => a != null && a.x != null && a.y != null)
-      .map((a) => (x: a!.x!, y: a.y!));
+      .map((a) => browserTilt(a!.x!, a.y!, appleTouch: _appleTouch));
 
   @override
   Stream<double> get shakes => ShakeDetector.shakes(

@@ -92,6 +92,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Pixel-art pictures run dark down to the bottom edge, with no snowy
+    // ground behind the button labels.
+    final onDark = _scene.pixelArt != null;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: Stack(
@@ -141,18 +144,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       _RoundButton(
                         icon: Icons.location_city,
                         label: 'Scenes',
+                        onDark: onDark,
                         onPressed: _pickScene,
                       ),
                       const SizedBox(width: 20),
                       _RoundButton(
                         icon: Icons.card_giftcard,
                         label: 'Send',
+                        onDark: onDark,
                         onPressed: () => showGiftSheet(context, _scene),
                       ),
                       const SizedBox(width: 20),
                       _RoundButton(
                         icon: Icons.ac_unit,
                         label: 'Shake',
+                        onDark: onDark,
                         onPressed: () => _globe.shake(),
                       ),
                     ],
@@ -173,11 +179,15 @@ class _RoundButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.onDark = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+
+  /// The label sits on a dark picture instead of the snowy ground.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -201,8 +211,11 @@ class _RoundButton extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Palette.deepNight,
+              color: onDark ? Palette.snowWhite : Palette.deepNight,
               fontWeight: FontWeight.w600,
+              shadows: onDark
+                  ? const [Shadow(color: Color(0xCC000000), blurRadius: 4)]
+                  : null,
             ),
           ),
         ),

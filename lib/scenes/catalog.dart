@@ -2,20 +2,33 @@ import 'dart:ui';
 
 import 'city_scene.dart';
 import 'landmarks.dart';
+import 'pixel_art.dart';
 
 /// The capitals the globe can show, in menu order.
 abstract final class Catalog {
   static const scenes = <CityScene>[
+    // Paris in layered pixel art. The layers share a 1440x3200 canvas.
     CityScene(
       id: 'paris',
       city: 'Paris',
       country: 'France',
-      skyTop: Color(0xFF0B1C2C),
-      skyBottom: Color(0xFF2A3F5C),
+      skyTop: Color(0xFF00022E),
+      skyBottom: Color(0xFF00022E),
       landmark: Landmarks.eiffelTower,
-      moonX: 0.8,
-      skylineSeed: 4,
-      skylineHeight: 0.2,
+      // The river fills the bottom of the picture; snow settles on the
+      // snowy bank along the bottom edge instead.
+      snowLine: 0.95,
+      pixelArt: PixelArt(
+        [
+          PixelLayer('assets/scenes/paris/01_sky.png', depth: 0),
+          PixelLayer('assets/scenes/paris/02_clouds.png', depth: 0.1),
+          PixelLayer('assets/scenes/paris/03_landmarks.png', depth: 0.25),
+          PixelLayer('assets/scenes/paris/04_city_water.png', depth: 0.5),
+          PixelLayer('assets/scenes/paris/05_foreground.png', depth: 1),
+        ],
+        canvasWidth: 1440,
+        canvasHeight: 3200,
+      ),
     ),
     CityScene(
       id: 'london',

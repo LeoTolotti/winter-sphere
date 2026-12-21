@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'pixel_art.dart';
+
 /// Draws a city's landmark standing on the ground.
 ///
 /// [s] is the screen width (the drawing unit), [cx] the horizontal centre of
@@ -25,6 +27,8 @@ class CityScene {
     this.skylineSeed = 1,
     this.skylineHeight = 0.22,
     this.backdrop,
+    this.pixelArt,
+    this.snowLine = groundLevel,
   });
 
   /// Stable id, used to remember the last scene.
@@ -47,6 +51,14 @@ class CityScene {
 
   /// Optional scenery behind the city, drawn before the skyline.
   final BackdropPainter? backdrop;
+
+  /// When set, the city is drawn from layered pixel art instead of
+  /// [landmark], [backdrop], the generic skyline and the snowy ground.
+  final PixelArt? pixelArt;
+
+  /// Where settled snow rests, as a fraction of the screen height. The
+  /// painted scenes keep it on their drawn ground.
+  final double snowLine;
 }
 
 /// Where the ground starts, as a fraction of the screen height. The snow
