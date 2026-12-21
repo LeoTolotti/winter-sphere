@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion_source.dart';
 import '../scenes/city_scene.dart';
 import '../scenes/pixel_art.dart';
-import '../scenes/scene_painter.dart';
 import '../snow/snow_system.dart';
 import 'snow_painter.dart';
 
@@ -99,13 +98,11 @@ class _SnowGlobeState extends State<SnowGlobe>
     _last = elapsed;
     _snow.update(dt);
     _frame.value++;
-    if (widget.scene.pixelArt != null) {
-      // Ease toward the gravity's direction so the layers glide, not jump.
-      final target = (_snow.gravityX * _tiltGain).clamp(-1.0, 1.0);
-      final next = _tilt.value + (target - _tilt.value) * min(1, dt * 5);
-      if ((next - _tilt.value).abs() > 1e-4) _tilt.value = next;
-      _slideSurfaces();
-    }
+    // Ease toward the gravity's direction so the layers glide, not jump.
+    final target = (_snow.gravityX * _tiltGain).clamp(-1.0, 1.0);
+    final next = _tilt.value + (target - _tilt.value) * min(1, dt * 5);
+    if ((next - _tilt.value).abs() > 1e-4) _tilt.value = next;
+    _slideSurfaces();
   }
 
   /// Fits the snow's ground to the scene's outlines on this screen, so
@@ -116,11 +113,11 @@ class _SnowGlobeState extends State<SnowGlobe>
     _fittedTo = key;
     _screenWidth = size.width;
     final art = widget.scene.pixelArt;
-    final box = _layout = art?.layout(size);
+    final box = _layout = art.layout(size);
     final surfaces = List<SnowSurface?>.filled(3, null);
-    for (final layer in art?.layers ?? const <PixelLayer>[]) {
+    for (final layer in art.layers) {
       final s = layer.surface;
-      if (s != null) surfaces[s.snowLayer] = _toSnow(s, box!, size.width);
+      if (s != null) surfaces[s.snowLayer] = _toSnow(s, box, size.width);
     }
     _snow.setSurfaces(surfaces);
     _slideSurfaces();
@@ -147,7 +144,7 @@ class _SnowGlobeState extends State<SnowGlobe>
   void _slideSurfaces() {
     final art = widget.scene.pixelArt;
     final box = _layout;
-    if (art == null || box == null) return;
+    if (box == null) return;
     for (final layer in art.layers) {
       final s = layer.surface;
       if (s == null) continue;
@@ -205,9 +202,7 @@ class _SnowGlobeState extends State<SnowGlobe>
               fit: StackFit.expand,
               children: [
                 RepaintBoundary(
-                  child: widget.scene.pixelArt != null
-                      ? PixelSceneView(scene: widget.scene, tilt: _tilt)
-                      : CustomPaint(painter: ScenePainter(widget.scene)),
+                  child: PixelSceneView(scene: widget.scene, tilt: _tilt),
                 ),
                 RepaintBoundary(
                   child: CustomPaint(

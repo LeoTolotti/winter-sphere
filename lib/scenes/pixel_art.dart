@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'city_scene.dart';
+import 'scene_contours.dart';
 
 /// One layer of a pixel-art scene: an image the size of the whole canvas.
 class PixelLayer {
@@ -27,7 +28,7 @@ class PixelSurface {
 
   /// For columns spread evenly across the canvas, the canvas y of the first
   /// solid pixel, or -1 where the column is empty. Made by
-  /// tool/extract_contours.py.
+  /// tool/prepare_scenes.py.
   final List<int> tops;
 
   /// The snow depth layer (0 far, 1 middle, 2 near) that lands here.
@@ -71,8 +72,42 @@ class PixelArt {
     this.layers, {
     required this.canvasWidth,
     required this.canvasHeight,
+    required this.thumbnail,
     this.verticalBias = 0.3,
   });
+
+  /// A city from the standard pack in assets/scenes/[folder]: five layers
+  /// on a 1440x3200 canvas, sky to foreground, and a thumbnail.
+  ///
+  /// The middle of the picture, between the landmarks and the city, stays
+  /// put on a tilt: what is behind it slides one way and what is in front
+  /// the other. Far snow lands on the landmarks, middle snow on the city's
+  /// roofs and near snow on the foreground.
+  PixelArt.pack(String folder, SceneOutlines outlines)
+    : this(
+        [
+          PixelLayer('assets/scenes/$folder/01_sky.png', depth: -0.8),
+          PixelLayer('assets/scenes/$folder/02_clouds.png', depth: -0.6),
+          PixelLayer(
+            'assets/scenes/$folder/03_landmarks.png',
+            depth: -0.25,
+            surface: PixelSurface(outlines.landmarks, snowLayer: 0),
+          ),
+          PixelLayer(
+            'assets/scenes/$folder/04_city_water.png',
+            depth: 0.2,
+            surface: PixelSurface(outlines.cityWater, snowLayer: 1),
+          ),
+          PixelLayer(
+            'assets/scenes/$folder/05_foreground.png',
+            depth: 1,
+            surface: PixelSurface(outlines.foreground, snowLayer: 2),
+          ),
+        ],
+        canvasWidth: 1440,
+        canvasHeight: 3200,
+        thumbnail: 'assets/scenes/$folder/thumb.jpg',
+      );
 
   /// Back to front.
   final List<PixelLayer> layers;
@@ -80,6 +115,9 @@ class PixelArt {
   /// Size of the shared canvas in pixels.
   final int canvasWidth;
   final int canvasHeight;
+
+  /// A small picture of all the layers together, for the scene menu.
+  final String thumbnail;
 
   /// Where the crop sits when the canvas is taller than the screen: 0 keeps
   /// the top, 1 keeps the bottom. Below a half keeps more sky.
@@ -90,11 +128,10 @@ class PixelArt {
   static const overscan = 1.15;
 
   /// Places the canvas on a screen of [size]: one scale covers the screen,
-  /// centred sideways. Thumbnails stay still, so they need no overscan.
-  PixelLayout layout(Size size, {bool still = false}) {
+  /// centred sideways.
+  PixelLayout layout(Size size) {
     final scale =
-        max(size.width / canvasWidth, size.height / canvasHeight) *
-        (still ? 1 : overscan);
+        max(size.width / canvasWidth, size.height / canvasHeight) * overscan;
     final width = canvasWidth * scale;
     final height = canvasHeight * scale;
     return PixelLayout(
@@ -107,11 +144,11 @@ class PixelArt {
   }
 }
 
-/// Draws a [CityScene] that has [CityScene.pixelArt].
+/// Draws a [CityScene].
 ///
 /// All layers are scaled by one factor so the canvas covers the screen,
-/// centred sideways. [tilt], from -1 to 1, slides each layer by its depth;
-/// the thumbnails pass none and stay still.
+/// centred sideways. [tilt], from -1 to 1, slides each layer by its depth.
+/// A [thumbnail] shows the city's small picture instead of its layers.
 class PixelSceneView extends StatelessWidget {
   const PixelSceneView({
     super.key,
@@ -126,11 +163,20 @@ class PixelSceneView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final art = scene.pixelArt!;
+    final art = scene.pixelArt;
+    if (thumbnail) {
+      return Image.asset(
+        art.thumbnail,
+        fit: BoxFit.cover,
+        // The same vertical crop as the full view.
+        alignment: Alignment(0, art.verticalBias * 2 - 1),
+        excludeFromSemantics: true,
+      );
+    }
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final box = art.layout(constraints.biggest, still: thumbnail);
+        final box = art.layout(constraints.biggest);
         // Decode at the size drawn, not the full canvas: five full layers
         // would take about 90 MB of memory.
         final decodeWidth = (box.width * pixelRatio).round();
