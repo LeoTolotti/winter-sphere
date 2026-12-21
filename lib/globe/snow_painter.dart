@@ -22,6 +22,16 @@ class SnowPainter extends CustomPainter {
   /// Blur radius per layer, in logical pixels at the base scale.
   static const _blurs = [1.2, 0.6, 0.6];
 
+  /// Build with `--dart-define=SNOW_LAYER_COLORS=true` to paint each depth
+  /// in its own solid colour (far green, middle red, near yellow) and see
+  /// where each one settles.
+  static const _layerColors = bool.fromEnvironment('SNOW_LAYER_COLORS');
+  static const _debugColors = [
+    Color(0xFF00FF00),
+    Color(0xFFFF0000),
+    Color(0xFFFFFF00),
+  ];
+
   @override
   void paint(Canvas canvas, Size size) {
     // Positions are in screen widths, and flake size follows the width too,
@@ -37,7 +47,9 @@ class SnowPainter extends CustomPainter {
         PointMode.points,
         Float32List.view(points.buffer),
         Paint()
-          ..color = Palette.snowWhite.withValues(alpha: _opacities[layer])
+          ..color = _layerColors
+              ? _debugColors[layer]
+              : Palette.snowWhite.withValues(alpha: _opacities[layer])
           ..strokeWidth = _sizes[layer] * scale
           ..strokeCap = StrokeCap.round
           ..maskFilter = MaskFilter.blur(
