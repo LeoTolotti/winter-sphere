@@ -1,21 +1,22 @@
 # WinterSphere
 
-The whole phone becomes a snow globe. Pick one of twelve capitals, each drawn in code under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
+The whole phone becomes a snow globe. Pick one of twelve capitals under a winter night, then tilt, shake or drag to stir the snow. Write a message and send the globe to someone as a link.
 
 **Try it on your phone:** https://leotolotti.github.io/winter-sphere/
 
 ## What it does
 
 - **Real snow physics.** About 220 flakes fall with gravity, drag and a little drift, then settle into a layer on the ground. Tilting the phone moves the snow toward the low side; shaking throws it back into the air.
-- **Twelve snowy capitals.** Paris, London, Rome, Tokyo, Washington D.C., Moscow, Berlin, Brasília, Madrid, Beijing, Ottawa and Buenos Aires. Every landmark is drawn with `CustomPainter` paths, with no images.
+- **Snow with depth.** The flakes sit in three layers. Far ones are small, faint and slow and barely follow a tilt; near ones are large, fall faster and swing the most.
+- **Twelve snowy capitals.** Paris, London, Rome, Tokyo, Washington D.C., Moscow, Berlin, Brasília, Madrid, Beijing, Ottawa and Buenos Aires. Paris is layered pixel art that slides in depth as the phone tilts; the other landmarks are drawn with `CustomPainter` paths, with no images.
 - **Send a globe.** Write up to 140 characters and copy a link. Whoever opens it lands on your city with your message on top.
-- **Works in the browser.** The web demo reads the phone's motion through the standard `devicemotion` event and shows an "Enable motion" button where Safari on iPhone asks for permission.
+- **Works in the browser.** The web demo reads the phone's motion through the standard `devicemotion` event and shows an "Enable motion" button where Safari on iPhone asks for permission. Browsers on iPhone report the axes with the opposite sign, so the demo flips them there.
 
 ## Technical decisions
 
 - **One drawing for every size.** Each scene measures everything as a fraction of the screen width, so the same painter draws the full screen and the 80 px thumbnails in the city menu.
-- **Snow and scene share the ground.** The physics works in screen widths and puts the floor at 84% of the height, the same line the scene paints its snow on, so flakes land on the drawn ground on any phone.
-- **Cheap to draw.** The scene and the snow are separate `RepaintBoundary` layers. Only the snow repaints each frame, driven by a `Ticker` and a `ValueNotifier` instead of `setState`, and each flake size is a single `drawRawPoints` call.
+- **Snow and scene share the ground.** The physics works in screen widths and puts the floor at 84% of the height, the same line the scene paints its snow on, so flakes land on the drawn ground on any phone. A scene can move that line, as Paris does to keep snow off its river.
+- **Cheap to draw.** The scene and the snow are separate `RepaintBoundary` layers. Only the snow repaints each frame, driven by a `Ticker` and a `ValueNotifier` instead of `setState`, and each snow layer is a single `drawRawPoints` call.
 - **Motion behind an interface.** `MotionSource` is the phone's sensors in the app, `devicemotion` in a browser and nothing in tests, picked with a conditional import. Shake detection is a plain function over a stream, tested on its own.
 - **No server for gifts.** The city and message travel in the link's query string, are cleaned and capped on the way in, and an unknown city simply opens the app.
 

@@ -7,22 +7,10 @@ import 'pixel_art.dart';
 /// The capitals the globe can show, in menu order.
 abstract final class Catalog {
   static const scenes = <CityScene>[
+    // Paris in layered pixel art. The layers share a 1440x3200 canvas.
     CityScene(
       id: 'paris',
       city: 'Paris',
-      country: 'France',
-      skyTop: Color(0xFF0B1C2C),
-      skyBottom: Color(0xFF2A3F5C),
-      landmark: Landmarks.eiffelTower,
-      moonX: 0.8,
-      skylineSeed: 4,
-      skylineHeight: 0.2,
-    ),
-    // Test: Paris in layered pixel art, to compare with the vector version
-    // above. The layers share a 1440x3200 canvas.
-    CityScene(
-      id: 'paris-pixel',
-      city: 'Paris (pixel)',
       country: 'France',
       skyTop: Color(0xFF00022E),
       skyBottom: Color(0xFF00022E),
@@ -32,11 +20,11 @@ abstract final class Catalog {
       snowLine: 0.95,
       pixelArt: PixelArt(
         [
-          PixelLayer('assets/scenes/paris_pixel/01_sky.png', depth: 0),
-          PixelLayer('assets/scenes/paris_pixel/02_clouds.png', depth: 0.1),
-          PixelLayer('assets/scenes/paris_pixel/03_landmarks.png', depth: 0.25),
-          PixelLayer('assets/scenes/paris_pixel/04_city_water.png', depth: 0.5),
-          PixelLayer('assets/scenes/paris_pixel/05_foreground.png', depth: 1),
+          PixelLayer('assets/scenes/paris/01_sky.png', depth: 0),
+          PixelLayer('assets/scenes/paris/02_clouds.png', depth: 0.1),
+          PixelLayer('assets/scenes/paris/03_landmarks.png', depth: 0.25),
+          PixelLayer('assets/scenes/paris/04_city_water.png', depth: 0.5),
+          PixelLayer('assets/scenes/paris/05_foreground.png', depth: 1),
         ],
         canvasWidth: 1440,
         canvasHeight: 3200,
